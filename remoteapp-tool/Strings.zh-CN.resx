@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="Common.BrowseDialog" xml:space="preserve"><value>浏览…</value></data>
+  <data name="Common.Confirm" xml:space="preserve"><value>确认</value></data>
+  <data name="Common.Error" xml:space="preserve"><value>错误</value></data>
+  <data name="Common.IconFilter" xml:space="preserve"><value>图标文件|*.exe;*.dll;*.ico|所有文件|*.*</value></data>
+  <data name="Common.Information" xml:space="preserve"><value>提示</value></data>
+  <data name="Common.No" xml:space="preserve"><value>否</value></data>
+  <data name="Common.ProgramFilter" xml:space="preserve"><value>程序文件|*.exe;*.com;*.cmd;*.bat|所有文件|*.*</value></data>
+  <data name="Common.Warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Common.Yes" xml:space="preserve"><value>是</value></data>
+
+  <data name="RemoteAppMainWindow.Title" xml:space="preserve"><value>RemoteApp Tool</value></data>
+  <data name="RemoteAppMainWindow.TitleWithVersion" xml:space="preserve"><value>{0} {1}（{2}）</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.0" xml:space="preserve"><value>简称</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.1" xml:space="preserve"><value>名称</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.2" xml:space="preserve"><value>路径</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.3" xml:space="preserve"><value>虚拟路径</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.4" xml:space="preserve"><value>必需的命令行参数</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.5" xml:space="preserve"><value>命令行设置</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.6" xml:space="preserve"><value>图标路径</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.7" xml:space="preserve"><value>图标索引</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.8" xml:space="preserve"><value>安全描述符</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.9" xml:space="preserve"><value>在 TS Web 访问中显示</value></data>
+  <data name="RemoteAppMainWindow.NoAppsLabel" xml:space="preserve"><value>此计算机尚未托管任何 RemoteApp。&#xD;&#xA;单击 + 添加。</value></data>
+  <data name="RemoteAppMainWindow.CreateClientConnection" xml:space="preserve"><value>创建客户端连接…</value></data>
+  <data name="RemoteAppMainWindow.FileToolStripMenuItem" xml:space="preserve"><value>文件</value></data>
+  <data name="RemoteAppMainWindow.NewRemoteAppadvancedToolStripMenuItem" xml:space="preserve"><value>新建 RemoteApp（高级）…</value></data>
+  <data name="RemoteAppMainWindow.DuplicateToolStripMenuItem" xml:space="preserve"><value>复制 RemoteApp</value></data>
+  <data name="RemoteAppMainWindow.ExitToolStripMenuItem" xml:space="preserve"><value>退出</value></data>
+  <data name="RemoteAppMainWindow.ToolsToolStripMenuItem" xml:space="preserve"><value>工具(&amp;T)</value></data>
+  <data name="RemoteAppMainWindow.HostOptionsToolStripMenuItem" xml:space="preserve"><value>主机选项…</value></data>
+  <data name="RemoteAppMainWindow.RemoveUnusedFileTypeAssociationsToolStripMenuItem" xml:space="preserve"><value>移除未使用的文件类型关联…</value></data>
+  <data name="RemoteAppMainWindow.BackupAllRemoteAppsToolStripMenuItem" xml:space="preserve"><value>备份所有 RemoteApp…</value></data>
+  <data name="RemoteAppMainWindow.HelpToolStripMenuItem" xml:space="preserve"><value>帮助(&amp;H)</value></data>
+  <data name="RemoteAppMainWindow.WebsiteToolStripMenuItem" xml:space="preserve"><value>网站</value></data>
+  <data name="RemoteAppMainWindow.AboutToolStripMenuItem" xml:space="preserve"><value>关于…</value></data>
+  <data name="RemoteAppMainWindow.LanguageMenu" xml:space="preserve"><value>语言</value></data>
+  <data name="RemoteAppMainWindow.LanguageAuto" xml:space="preserve"><value>自动（跟随系统）</value></data>
+  <data name="RemoteAppMainWindow.LanguageEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="RemoteAppMainWindow.LanguageChinese" xml:space="preserve"><value>简体中文</value></data>
+  <data name="RemoteAppMainWindow.BackupSaveFileDialog.Filter" xml:space="preserve"><value>Windows 注册表文件|*.reg</value></data>
+  <data name="RemoteAppMainWindow.CreateButton.ToolTip" xml:space="preserve"><value>添加新的 RemoteApp。</value></data>
+  <data name="RemoteAppMainWindow.DeleteButton.ToolTip" xml:space="preserve"><value>移除选中的 RemoteApp。</value></data>
+  <data name="RemoteAppMainWindow.EditButton.ToolTip" xml:space="preserve"><value>编辑选中的 RemoteApp 的属性。</value></data>
+  <data name="RemoteAppMainWindow.CreateClientConnection.ToolTip" xml:space="preserve"><value>为选中的 RemoteApp 创建 RDP 文件或 MSI 安装包。</value></data>
+  <data name="RemoteAppMainWindow.IconLibMissing" xml:space="preserve"><value>找不到 IconLib.dll。请将此文件放入 RemoteApp Tool 的文件夹。</value></data>
+  <data name="RemoteAppMainWindow.ConfirmRemove" xml:space="preserve"><value>确定要移除 {0} 吗？</value></data>
+
+  <data name="RemoteAppEditWindow.Title" xml:space="preserve"><value>编辑 RemoteApp</value></data>
+  <data name="RemoteAppEditWindow.PropertiesTitle" xml:space="preserve"><value>{0} 的属性</value></data>
+  <data name="RemoteAppEditWindow.NewTitle" xml:space="preserve"><value>新建 RemoteApp</value></data>
+  <data name="RemoteAppEditWindow.Label10" xml:space="preserve"><value>在 TS Web 访问中显示：</value></data>
+  <data name="RemoteAppEditWindow.Label8" xml:space="preserve"><value>命令行选项：</value></data>
+  <data name="RemoteAppEditWindow.Label6" xml:space="preserve"><value>命令行参数：</value></data>
+  <data name="RemoteAppEditWindow.CancelEditButton" xml:space="preserve"><value>取消</value></data>
+  <data name="RemoteAppEditWindow.SaveButton" xml:space="preserve"><value>保存</value></data>
+  <data name="RemoteAppEditWindow.FTAButton" xml:space="preserve"><value>配置…</value></data>
+  <data name="RemoteAppEditWindow.GroupBox1" xml:space="preserve"><value>名称</value></data>
+  <data name="RemoteAppEditWindow.Label3" xml:space="preserve"><value>全名：</value></data>
+  <data name="RemoteAppEditWindow.Label12" xml:space="preserve"><value>名称：</value></data>
+  <data name="RemoteAppEditWindow.GroupBox2" xml:space="preserve"><value>文件</value></data>
+  <data name="RemoteAppEditWindow.IconResetButton" xml:space="preserve"><value>重置图标</value></data>
+  <data name="RemoteAppEditWindow.Label11" xml:space="preserve"><value>图标索引：</value></data>
+  <data name="RemoteAppEditWindow.Label7" xml:space="preserve"><value>图标路径：</value></data>
+  <data name="RemoteAppEditWindow.Label4" xml:space="preserve"><value>程序路径：</value></data>
+  <data name="RemoteAppEditWindow.GroupBox3" xml:space="preserve"><value>选项</value></data>
+  <data name="RemoteAppEditWindow.Label1" xml:space="preserve"><value>文件类型关联：</value></data>
+  <data name="RemoteAppEditWindow.CommandLineDisabled" xml:space="preserve"><value>禁用</value></data>
+  <data name="RemoteAppEditWindow.CommandLineOptional" xml:space="preserve"><value>可选</value></data>
+  <data name="RemoteAppEditWindow.CommandLineEnforced" xml:space="preserve"><value>强制使用</value></data>
+  <data name="RemoteAppEditWindow.SaveButton.ToolTip" xml:space="preserve"><value>保存更改并关闭。</value></data>
+  <data name="RemoteAppEditWindow.FTAButton.ToolTip" xml:space="preserve"><value>为此 RemoteApp 设置文件类型关联。</value></data>
+  <data name="RemoteAppEditWindow.CancelEditButton.ToolTip" xml:space="preserve"><value>放弃更改并关闭。</value></data>
+  <data name="RemoteAppEditWindow.BrowseIconPath.ToolTip" xml:space="preserve"><value>为此 RemoteApp 选择图标。</value></data>
+  <data name="RemoteAppEditWindow.BrowsePath.ToolTip" xml:space="preserve"><value>浏览并选择程序。</value></data>
+  <data name="RemoteAppEditWindow.IconResetButton.ToolTip" xml:space="preserve"><value>恢复此程序的默认图标。</value></data>
+  <data name="RemoteAppEditWindow.NameRequired" xml:space="preserve"><value>名称不能为空。</value></data>
+  <data name="RemoteAppEditWindow.FullNameRequired" xml:space="preserve"><value>全名不能为空。</value></data>
+  <data name="RemoteAppEditWindow.PathRequired" xml:space="preserve"><value>路径不能为空。</value></data>
+  <data name="RemoteAppEditWindow.DuplicateName" xml:space="preserve"><value>已存在同名的 RemoteApp。</value></data>
+
+  <data name="RemoteAppCreateClientConnection.Title" xml:space="preserve"><value>创建客户端连接</value></data>
+  <data name="RemoteAppCreateClientConnection.ConnectionTitle" xml:space="preserve"><value>为 {0} 创建客户端连接</value></data>
+  <data name="RemoteAppCreateClientConnection.EditAfterSave" xml:space="preserve"><value>手动编辑 RDP 文件</value></data>
+  <data name="RemoteAppCreateClientConnection.CreateButton" xml:space="preserve"><value>创建…</value></data>
+  <data name="RemoteAppCreateClientConnection.CancelEditButton" xml:space="preserve"><value>取消</value></data>
+  <data name="RemoteAppCreateClientConnection.Label13" xml:space="preserve"><value>备用服务器：</value></data>
+  <data name="RemoteAppCreateClientConnection.Label14" xml:space="preserve"><value>端口：</value></data>
+  <data name="RemoteAppCreateClientConnection.Label12" xml:space="preserve"><value>服务器地址：</value></data>
+  <data name="RemoteAppCreateClientConnection.AttemptDirectCheckBox" xml:space="preserve"><value>仅在直连失败时使用 RD 网关</value></data>
+  <data name="RemoteAppCreateClientConnection.UseRDGatewayCheckBox" xml:space="preserve"><value>使用 RD 网关</value></data>
+  <data name="RemoteAppCreateClientConnection.RDGWLabel" xml:space="preserve"><value>RD 网关地址：</value></data>
+  <data name="RemoteAppCreateClientConnection.MSIRadioButton" xml:space="preserve"><value>MSI 安装包</value></data>
+  <data name="RemoteAppCreateClientConnection.RDPRadioButton" xml:space="preserve"><value>RDP 文件</value></data>
+  <data name="RemoteAppCreateClientConnection.CreateRAWebIcon" xml:space="preserve"><value>生成图标文件</value></data>
+  <data name="RemoteAppCreateClientConnection.FTAButton" xml:space="preserve"><value>文件类型关联…</value></data>
+  <data name="RemoteAppCreateClientConnection.ShortcutDesktopCheckBox" xml:space="preserve"><value>桌面</value></data>
+  <data name="RemoteAppCreateClientConnection.PerMachineRadioButton" xml:space="preserve"><value>所有用户</value></data>
+  <data name="RemoteAppCreateClientConnection.PerUserRadioButton" xml:space="preserve"><value>当前用户</value></data>
+  <data name="RemoteAppCreateClientConnection.TopLevelRadioButton" xml:space="preserve"><value>顶层</value></data>
+  <data name="RemoteAppCreateClientConnection.SubfolderRadioButton" xml:space="preserve"><value>子文件夹</value></data>
+  <data name="RemoteAppCreateClientConnection.ShortcutStartCheckBox" xml:space="preserve"><value>开始菜单：</value></data>
+  <data name="RemoteAppCreateClientConnection.Label3" xml:space="preserve"><value>)</value></data>
+  <data name="RemoteAppCreateClientConnection.Label2" xml:space="preserve"><value>(</value></data>
+  <data name="RemoteAppCreateClientConnection.ShortcutTagCheckBox" xml:space="preserve"><value>快捷方式后缀：</value></data>
+  <data name="RemoteAppCreateClientConnection.Label4" xml:space="preserve"><value>安装范围：</value></data>
+  <data name="RemoteAppCreateClientConnection.Label1" xml:space="preserve"><value>快捷方式位置：</value></data>
+  <data name="RemoteAppCreateClientConnection.ResetButton" xml:space="preserve"><value>恢复默认设置</value></data>
+  <data name="RemoteAppCreateClientConnection.SaveButton" xml:space="preserve"><value>保存设置</value></data>
+  <data name="RemoteAppCreateClientConnection.FTACountLabel" xml:space="preserve"><value>数量：0</value></data>
+  <data name="RemoteAppCreateClientConnection.DisabledFTACheckBox" xml:space="preserve"><value>禁用</value></data>
+  <data name="RemoteAppCreateClientConnection.CheckBoxCreateSignedAndUnsigned" xml:space="preserve"><value>同时生成已签名和未签名的文件</value></data>
+  <data name="RemoteAppCreateClientConnection.CertificateLabel" xml:space="preserve"><value>证书：</value></data>
+  <data name="RemoteAppCreateClientConnection.CheckBoxSignRDPEnabled" xml:space="preserve"><value>签名 RDP 文件</value></data>
+  <data name="RemoteAppCreateClientConnection.HostTabPage" xml:space="preserve"><value>主机</value></data>
+  <data name="RemoteAppCreateClientConnection.OptionsTabPage" xml:space="preserve"><value>选项</value></data>
+  <data name="RemoteAppCreateClientConnection.RDPOptionsButton" xml:space="preserve"><value>RDP 选项…</value></data>
+  <data name="RemoteAppCreateClientConnection.GatewayTabPage" xml:space="preserve"><value>网关</value></data>
+  <data name="RemoteAppCreateClientConnection.FileTypesTabPage" xml:space="preserve"><value>文件类型</value></data>
+  <data name="RemoteAppCreateClientConnection.MSIOptionsTabPage" xml:space="preserve"><value>MSI 选项</value></data>
+  <data name="RemoteAppCreateClientConnection.SigningTabPage" xml:space="preserve"><value>签名</value></data>
+  <data name="RemoteAppCreateClientConnection.RdpsignErrorLabel" xml:space="preserve"><value>RDP 签名错误</value></data>
+  <data name="RemoteAppCreateClientConnection.RdpFilter" xml:space="preserve"><value>RDP 文件|*.rdp</value></data>
+  <data name="RemoteAppCreateClientConnection.MsiFilter" xml:space="preserve"><value>MSI 文件|*.msi</value></data>
+  <data name="RemoteAppCreateClientConnection.RDPRadioButton.ToolTip" xml:space="preserve"><value>创建 RDP 文件。</value></data>
+  <data name="RemoteAppCreateClientConnection.MSIRadioButton.ToolTip" xml:space="preserve"><value>创建 MSI 安装包。</value></data>
+  <data name="RemoteAppCreateClientConnection.EditAfterSave.ToolTip" xml:space="preserve"><value>编辑 RDP 连接文件。</value></data>
+  <data name="RemoteAppCreateClientConnection.CreateRAWebIcon.ToolTip" xml:space="preserve"><value>为应用及其文件类型关联生成图标。&#xD;&#xA;此选项适用于 RAWeb。</value></data>
+  <data name="RemoteAppCreateClientConnection.FTAButton.ToolTip" xml:space="preserve"><value>为此 RemoteApp 设置文件类型关联。&#xD;&#xA;更改仅对此次客户端连接有效，不会保存。</value></data>
+  <data name="RemoteAppCreateClientConnection.DisabledFTACheckBox.ToolTip" xml:space="preserve"><value>此客户端连接不包含文件类型关联。</value></data>
+  <data name="RemoteAppCreateClientConnection.SaveButton.ToolTip" xml:space="preserve"><value>保存当前设置，供下次使用。</value></data>
+  <data name="RemoteAppCreateClientConnection.ResetButton.ToolTip" xml:space="preserve"><value>将此窗口的设置恢复为默认值。</value></data>
+  <data name="RemoteAppCreateClientConnection.CancelEditButton.ToolTip" xml:space="preserve"><value>关闭此窗口并返回主窗口。</value></data>
+  <data name="RemoteAppCreateClientConnection.CreateButton.ToolTip" xml:space="preserve"><value>创建客户端连接并选择保存位置。</value></data>
+  <data name="RemoteAppCreateClientConnection.UseRDGatewayCheckBox.ToolTip" xml:space="preserve"><value>通过远程桌面网关连接到主机。</value></data>
+  <data name="RemoteAppCreateClientConnection.AttemptDirectCheckBox.ToolTip" xml:space="preserve"><value>先尝试直接连接；如果失败，再通过 RD 网关连接。</value></data>
+  <data name="RemoteAppCreateClientConnection.ShortcutTagCheckBox.ToolTip" xml:space="preserve"><value>在每个快捷方式的名称末尾添加文字。</value></data>
+  <data name="RemoteAppCreateClientConnection.PerMachineRadioButton.ToolTip" xml:space="preserve"><value>选择为所有用户还是仅为当前登录的用户安装快捷方式。</value></data>
+  <data name="RemoteAppCreateClientConnection.PerUserRadioButton.ToolTip" xml:space="preserve"><value>选择为所有用户还是仅为当前登录的用户安装快捷方式。</value></data>
+  <data name="RemoteAppCreateClientConnection.CheckBoxSignRDPEnabled.ToolTip" xml:space="preserve"><value>为 RDP 文件添加数字签名。</value></data>
+  <data name="RemoteAppCreateClientConnection.CheckBoxCreateSignedAndUnsigned.ToolTip" xml:space="preserve"><value>分别生成一份已签名和一份未签名的 RDP 文件。</value></data>
+  <data name="RemoteAppCreateClientConnection.WixRequired" xml:space="preserve"><value>MSI 安装包（需要 WiX Toolset）</value></data>
+  <data name="RemoteAppCreateClientConnection.RdpSignRequired" xml:space="preserve"><value> * 需要 rdpsign.exe。</value></data>
+  <data name="RemoteAppCreateClientConnection.NoCertificates" xml:space="preserve"><value> 未找到证书。</value></data>
+  <data name="RemoteAppCreateClientConnection.AssociationCount" xml:space="preserve"><value>数量：{0}</value></data>
+  <data name="RemoteAppCreateClientConnection.CertificateRequired" xml:space="preserve"><value>请先选择证书，再为 RDP 文件签名。</value></data>
+  <data name="RemoteAppCreateClientConnection.RdpIconFailed" xml:space="preserve"><value>无法为此 RemoteApp 生成图标，但仍会创建 RDP 文件。</value></data>
+  <data name="RemoteAppCreateClientConnection.MsiIconFailed" xml:space="preserve"><value>无法加载图标：&#xD;&#xA;{0},{1}&#xD;&#xA;仍会创建 MSI 安装包，但不会包含主图标。</value></data>
+  <data name="RemoteAppCreateClientConnection.TemporaryAssociations" xml:space="preserve"><value>在这里更改的文件类型关联仅对此次客户端连接有效，不会保存。&#xD;&#xA;&#xD;&#xA;若要永久更改文件类型关联，请编辑此 RemoteApp。</value></data>
+  <data name="RemoteAppCreateClientConnection.SignedRdpEditWarning" xml:space="preserve"><value>你同时选中了“签名 RDP 文件”和“手动编辑 RDP 文件”。&#xD;&#xA;&#xD;&#xA;已签名的 RDP 文件一旦被修改并保存，将无法使用。</value></data>
+  <data name="RemoteAppCreateClientConnection.ConfirmSign" xml:space="preserve"><value>确定要为 RDP 文件签名吗？</value></data>
+  <data name="RemoteAppCreateClientConnection.ConfirmEdit" xml:space="preserve"><value>确定要在保存后编辑 RDP 文件吗？</value></data>
+
+  <data name="RemoteAppHostOptions.Title" xml:space="preserve"><value>主机选项</value></data>
+  <data name="RemoteAppHostOptions.TimeoutDisconnectedCheckBox" xml:space="preserve"><value>已断开会话的超时：</value></data>
+  <data name="RemoteAppHostOptions.DisableAllowListCheckBox" xml:space="preserve"><value>禁用应用允许列表</value></data>
+  <data name="RemoteAppHostOptions.Label1" xml:space="preserve"><value>秒</value></data>
+  <data name="RemoteAppHostOptions.TimeoutIdleCheckBox" xml:space="preserve"><value>空闲会话的超时：</value></data>
+  <data name="RemoteAppHostOptions.Label2" xml:space="preserve"><value>秒</value></data>
+  <data name="RemoteAppHostOptions.LogoffWhenTimoutCheckBox" xml:space="preserve"><value>达到时间限制时注销会话</value></data>
+  <data name="RemoteAppHostOptions.SaveButton" xml:space="preserve"><value>保存</value></data>
+  <data name="RemoteAppHostOptions.Label3" xml:space="preserve"><value>注意：本地策略和组策略优先于此处的设置。部分设置需要重启后才会生效。</value></data>
+  <data name="RemoteAppHostOptions.CancelEditButton" xml:space="preserve"><value>取消</value></data>
+  <data name="RemoteAppHostOptions.AllowUnlistedRemoteProgramsCheckBox" xml:space="preserve"><value>允许未列出的远程程序</value></data>
+
+  <data name="RemoteAppFileTypeAssociation.Title" xml:space="preserve"><value>文件类型关联</value></data>
+  <data name="RemoteAppFileTypeAssociation.AssociationsTitle" xml:space="preserve"><value>{0} 的文件类型关联</value></data>
+  <data name="RemoteAppFileTypeAssociation.FTAListView.Col.0" xml:space="preserve"><value>扩展名</value></data>
+  <data name="RemoteAppFileTypeAssociation.FTAListView.Col.1" xml:space="preserve"><value>图标路径</value></data>
+  <data name="RemoteAppFileTypeAssociation.FTAListView.Col.2" xml:space="preserve"><value>索引</value></data>
+  <data name="RemoteAppFileTypeAssociation.FTAListView.Col.3" xml:space="preserve"><value>关联状态</value></data>
+  <data name="RemoteAppFileTypeAssociation.CloseButton" xml:space="preserve"><value>确定</value></data>
+  <data name="RemoteAppFileTypeAssociation.CreateButton.ToolTip" xml:space="preserve"><value>创建新的文件类型关联。</value></data>
+  <data name="RemoteAppFileTypeAssociation.DeleteButton.ToolTip" xml:space="preserve"><value>删除选中的文件类型关联。</value></data>
+  <data name="RemoteAppFileTypeAssociation.EditButton.ToolTip" xml:space="preserve"><value>更改选中的文件类型关联所用的图标。</value></data>
+  <data name="RemoteAppFileTypeAssociation.SetAssociationButton.ToolTip" xml:space="preserve"><value>在当前系统中创建或移除选中的文件类型关联。</value></data>
+  <data name="RemoteAppFileTypeAssociation.CloseButton.ToolTip" xml:space="preserve"><value>保存更改并关闭。</value></data>
+  <data name="RemoteAppFileTypeAssociation.ExistingStatus" xml:space="preserve"><value>已存在</value></data>
+  <data name="RemoteAppFileTypeAssociation.DuplicateExtension" xml:space="preserve"><value>此文件类型已有关联：{0}</value></data>
+  <data name="RemoteAppFileTypeAssociation.ConfirmRemove" xml:space="preserve"><value>确定要移除 .{0} 的文件类型关联吗？</value></data>
+  <data name="RemoteAppFileTypeAssociation.DialogTitle" xml:space="preserve"><value>文件类型关联</value></data>
+  <data name="RemoteAppFileTypeAssociation.ConfirmReplaceLocal" xml:space="preserve"><value>此文件类型在本机已有关联。要替换它吗？&#xD;&#xA;&#xD;&#xA;警告：此关联由其他应用创建，替换后可能出现问题。如果现有关联能正常使用，则无需替换。</value></data>
+  <data name="RemoteAppFileTypeAssociation.ConfirmRemoveLocal" xml:space="preserve"><value>确定要移除本机上的此文件类型关联吗？</value></data>
+  <data name="RemoteAppFileTypeAssociation.LocalCreated" xml:space="preserve"><value>已为 {0} 创建文件类型关联。</value></data>
+  <data name="RemoteAppFileTypeAssociation.LocalCreateFailed" xml:space="preserve"><value>创建文件类型关联失败。</value></data>
+
+  <data name="RemoteAppIconPicker.Title" xml:space="preserve"><value>图标选择器</value></data>
+  <data name="RemoteAppIconPicker.SelectTitle" xml:space="preserve"><value>选择图标</value></data>
+  <data name="RemoteAppIconPicker.FileTypeTitle" xml:space="preserve"><value>文件类型</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.0" xml:space="preserve"><value>简称</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.1" xml:space="preserve"><value>名称</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.2" xml:space="preserve"><value>路径</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.3" xml:space="preserve"><value>虚拟路径</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.4" xml:space="preserve"><value>必需的命令行参数</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.5" xml:space="preserve"><value>命令行设置</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.6" xml:space="preserve"><value>图标路径</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.7" xml:space="preserve"><value>图标索引</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.8" xml:space="preserve"><value>安全描述符</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.9" xml:space="preserve"><value>在 TS Web 访问中显示</value></data>
+  <data name="RemoteAppIconPicker.BrowseButton" xml:space="preserve"><value>浏览…</value></data>
+  <data name="RemoteAppIconPicker.CancelEditButton" xml:space="preserve"><value>取消</value></data>
+  <data name="RemoteAppIconPicker.OKButton" xml:space="preserve"><value>确定</value></data>
+  <data name="RemoteAppIconPicker.FileTypeLabel" xml:space="preserve"><value>文件类型：   .</value></data>
+  <data name="RemoteAppIconPicker.IconIndexLabel" xml:space="preserve"><value>索引：</value></data>
+  <data name="RemoteAppIconPicker.BrowseButton.ToolTip" xml:space="preserve"><value>浏览并选择包含图标的文件。</value></data>
+  <data name="RemoteAppIconPicker.CancelEditButton.ToolTip" xml:space="preserve"><value>放弃更改并关闭。</value></data>
+  <data name="RemoteAppIconPicker.OKButton.ToolTip" xml:space="preserve"><value>确认选中的图标。</value></data>
+  <data name="RemoteAppIconPicker.LoadIconsFailed" xml:space="preserve"><value>无法从以下文件加载图标：&#xD;&#xA;{0}&#xD;&#xA;图标可能仍可使用，但无法在图标选择器中选取。</value></data>
+
+  <data name="RemoteAppAboutWindow.Title" xml:space="preserve"><value>关于 RemoteApp Tool</value></data>
+  <data name="RemoteAppAboutWindow.AboutTitle" xml:space="preserve"><value>关于 {0}</value></data>
+  <data name="RemoteAppAboutWindow.TitleLabel" xml:space="preserve"><value>RemoteApp Tool</value></data>
+  <data name="RemoteAppAboutWindow.VersionLabel" xml:space="preserve"><value>版本 0.0.0.0</value></data>
+  <data name="RemoteAppAboutWindow.Version" xml:space="preserve"><value>版本 {0}</value></data>
+  <data name="RemoteAppAboutWindow.CopyrightLabel" xml:space="preserve"><value>Kim Knight, Brian Gale</value></data>
+  <data name="RemoteAppAboutWindow.SiteLinkLabel" xml:space="preserve"><value>https://github.com/kimmknight/remoteapptool</value></data>
+  <data name="RemoteAppAboutWindow.IconLibCreatedByLabel" xml:space="preserve"><value>由 CastorTiu 开发</value></data>
+  <data name="RemoteAppAboutWindow.IconLibLabel" xml:space="preserve"><value>IconLib</value></data>
+  <data name="RemoteAppAboutWindow.IconLibLinkLabel" xml:space="preserve"><value>https://creativecommons.org/licenses/by-sa/3.0/</value></data>
+  <data name="RemoteAppAboutWindow.IconLibLicenceTextLabel" xml:space="preserve"><value>采用知识共享署名—相同方式共享&#xD;&#xA;3.0 未本地化版本许可协议</value></data>
+  <data name="RemoteAppAboutWindow.RemoteAppToolLicenceTextLabel" xml:space="preserve"><value>采用 MIT 许可证</value></data>
+
+  <data name="RDPOptionsWindow.Title" xml:space="preserve"><value>其他 RDP 选项</value></data>
+  <data name="RDPOptionsWindow.Label1" xml:space="preserve"><value>设置值：</value></data>
+  <data name="RDPOptionsWindow.ChangedOptionsListView.Col.0" xml:space="preserve"><value>选项</value></data>
+  <data name="RDPOptionsWindow.ChangedOptionsListView.Col.1" xml:space="preserve"><value>类型</value></data>
+  <data name="RDPOptionsWindow.ChangedOptionsListView.Col.2" xml:space="preserve"><value>值</value></data>
+  <data name="RDPOptionsWindow.SaveButton" xml:space="preserve"><value>关闭</value></data>
+  <data name="RDPOptionsWindow.ResetButton" xml:space="preserve"><value>全部清除</value></data>
+  <data name="RDPOptionsWindow.Label2" xml:space="preserve"><value>已选选项：</value></data>
+  <data name="RDPOptionsWindow.DefaultsButton" xml:space="preserve"><value>推荐默认值</value></data>
+  <data name="RDPOptionsWindow.DefaultValue" xml:space="preserve"><value>默认值：{0}</value></data>
+</root>

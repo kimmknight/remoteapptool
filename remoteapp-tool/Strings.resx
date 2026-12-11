@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="Common.BrowseDialog" xml:space="preserve"><value>Browse...</value></data>
+  <data name="Common.Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Common.Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Common.IconFilter" xml:space="preserve"><value>Icons|*.exe;*.dll;*.ico|All files|*.*</value></data>
+  <data name="Common.Information" xml:space="preserve"><value>Information</value></data>
+  <data name="Common.No" xml:space="preserve"><value>No</value></data>
+  <data name="Common.ProgramFilter" xml:space="preserve"><value>Programs|*.exe;*.com;*.cmd;*.bat|All files|*.*</value></data>
+  <data name="Common.Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Common.Yes" xml:space="preserve"><value>Yes</value></data>
+
+  <data name="RemoteAppMainWindow.Title" xml:space="preserve"><value>RemoteApp Tool</value></data>
+  <data name="RemoteAppMainWindow.TitleWithVersion" xml:space="preserve"><value>{0} {1} ({2})</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.0" xml:space="preserve"><value>ShortName</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.1" xml:space="preserve"><value>Name</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.2" xml:space="preserve"><value>Path</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.3" xml:space="preserve"><value>VPath</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.4" xml:space="preserve"><value>RequiredCommandLine</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.5" xml:space="preserve"><value>CommandLineSetting</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.6" xml:space="preserve"><value>IconPath</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.7" xml:space="preserve"><value>IconIndex</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.8" xml:space="preserve"><value>SecurityDescriptor</value></data>
+  <data name="RemoteAppMainWindow.AppList.Col.9" xml:space="preserve"><value>ShowInTSWA</value></data>
+  <data name="RemoteAppMainWindow.NoAppsLabel" xml:space="preserve"><value>There are no RemoteApps hosted on this computer.&#xD;&#xA;Click + to add one.</value></data>
+  <data name="RemoteAppMainWindow.CreateClientConnection" xml:space="preserve"><value>Create Client Connection...</value></data>
+  <data name="RemoteAppMainWindow.FileToolStripMenuItem" xml:space="preserve"><value>File</value></data>
+  <data name="RemoteAppMainWindow.NewRemoteAppadvancedToolStripMenuItem" xml:space="preserve"><value>New RemoteApp (advanced)...</value></data>
+  <data name="RemoteAppMainWindow.DuplicateToolStripMenuItem" xml:space="preserve"><value>Duplicate RemoteApp</value></data>
+  <data name="RemoteAppMainWindow.ExitToolStripMenuItem" xml:space="preserve"><value>Exit</value></data>
+  <data name="RemoteAppMainWindow.ToolsToolStripMenuItem" xml:space="preserve"><value>&amp;Tools</value></data>
+  <data name="RemoteAppMainWindow.HostOptionsToolStripMenuItem" xml:space="preserve"><value>Host Options...</value></data>
+  <data name="RemoteAppMainWindow.RemoveUnusedFileTypeAssociationsToolStripMenuItem" xml:space="preserve"><value>Remove unused file type associations...</value></data>
+  <data name="RemoteAppMainWindow.BackupAllRemoteAppsToolStripMenuItem" xml:space="preserve"><value>Backup all RemoteApps...</value></data>
+  <data name="RemoteAppMainWindow.HelpToolStripMenuItem" xml:space="preserve"><value>&amp;Help</value></data>
+  <data name="RemoteAppMainWindow.WebsiteToolStripMenuItem" xml:space="preserve"><value>Website</value></data>
+  <data name="RemoteAppMainWindow.AboutToolStripMenuItem" xml:space="preserve"><value>About...</value></data>
+  <data name="RemoteAppMainWindow.LanguageMenu" xml:space="preserve"><value>Language</value></data>
+  <data name="RemoteAppMainWindow.LanguageAuto" xml:space="preserve"><value>Auto</value></data>
+  <data name="RemoteAppMainWindow.LanguageEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="RemoteAppMainWindow.LanguageChinese" xml:space="preserve"><value>简体中文</value></data>
+  <data name="RemoteAppMainWindow.BackupSaveFileDialog.Filter" xml:space="preserve"><value>Windows Registry file|*.reg</value></data>
+  <data name="RemoteAppMainWindow.CreateButton.ToolTip" xml:space="preserve"><value>Add a new RemoteApp.</value></data>
+  <data name="RemoteAppMainWindow.DeleteButton.ToolTip" xml:space="preserve"><value>Remove selected RemoteApp.</value></data>
+  <data name="RemoteAppMainWindow.EditButton.ToolTip" xml:space="preserve"><value>Edit properties of selected RemoteApp.</value></data>
+  <data name="RemoteAppMainWindow.CreateClientConnection.ToolTip" xml:space="preserve"><value>Creates a RDP file or MSI installer for the selected RemoteApp.</value></data>
+  <data name="RemoteAppMainWindow.IconLibMissing" xml:space="preserve"><value>IconLib.dll is unavailable. Please add it to the RemoteApp Tool folder.</value></data>
+  <data name="RemoteAppMainWindow.ConfirmRemove" xml:space="preserve"><value>Are you sure you want to remove {0}?</value></data>
+
+  <data name="RemoteAppEditWindow.Title" xml:space="preserve"><value>RemoteAppEditWindow</value></data>
+  <data name="RemoteAppEditWindow.PropertiesTitle" xml:space="preserve"><value>Properties of {0}</value></data>
+  <data name="RemoteAppEditWindow.NewTitle" xml:space="preserve"><value>New RemoteApp</value></data>
+  <data name="RemoteAppEditWindow.Label10" xml:space="preserve"><value>TSWebAccess:</value></data>
+  <data name="RemoteAppEditWindow.Label8" xml:space="preserve"><value>Command line option:</value></data>
+  <data name="RemoteAppEditWindow.Label6" xml:space="preserve"><value>Command line parameters:</value></data>
+  <data name="RemoteAppEditWindow.CancelEditButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RemoteAppEditWindow.SaveButton" xml:space="preserve"><value>Save</value></data>
+  <data name="RemoteAppEditWindow.FTAButton" xml:space="preserve"><value>Configure...</value></data>
+  <data name="RemoteAppEditWindow.GroupBox1" xml:space="preserve"><value>Title</value></data>
+  <data name="RemoteAppEditWindow.Label3" xml:space="preserve"><value>Full name:</value></data>
+  <data name="RemoteAppEditWindow.Label12" xml:space="preserve"><value>Name:</value></data>
+  <data name="RemoteAppEditWindow.GroupBox2" xml:space="preserve"><value>Files</value></data>
+  <data name="RemoteAppEditWindow.IconResetButton" xml:space="preserve"><value>Reset icon</value></data>
+  <data name="RemoteAppEditWindow.Label11" xml:space="preserve"><value>Icon Index:</value></data>
+  <data name="RemoteAppEditWindow.Label7" xml:space="preserve"><value>Icon path:</value></data>
+  <data name="RemoteAppEditWindow.Label4" xml:space="preserve"><value>App path:</value></data>
+  <data name="RemoteAppEditWindow.GroupBox3" xml:space="preserve"><value>Options</value></data>
+  <data name="RemoteAppEditWindow.Label1" xml:space="preserve"><value>File type associations:</value></data>
+  <data name="RemoteAppEditWindow.CommandLineDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="RemoteAppEditWindow.CommandLineOptional" xml:space="preserve"><value>Optional</value></data>
+  <data name="RemoteAppEditWindow.CommandLineEnforced" xml:space="preserve"><value>Enforced</value></data>
+  <data name="RemoteAppEditWindow.SaveButton.ToolTip" xml:space="preserve"><value>Save changes and close.</value></data>
+  <data name="RemoteAppEditWindow.FTAButton.ToolTip" xml:space="preserve"><value>Set file type associations for this RemoteApp.</value></data>
+  <data name="RemoteAppEditWindow.CancelEditButton.ToolTip" xml:space="preserve"><value>Discard changes and close.</value></data>
+  <data name="RemoteAppEditWindow.BrowseIconPath.ToolTip" xml:space="preserve"><value>Select an icon for the RemoteApp.</value></data>
+  <data name="RemoteAppEditWindow.BrowsePath.ToolTip" xml:space="preserve"><value>Browse for application.</value></data>
+  <data name="RemoteAppEditWindow.IconResetButton.ToolTip" xml:space="preserve"><value>Reset the icon to the default for this application.</value></data>
+  <data name="RemoteAppEditWindow.NameRequired" xml:space="preserve"><value>Name must not be blank.</value></data>
+  <data name="RemoteAppEditWindow.FullNameRequired" xml:space="preserve"><value>Full name must not be blank.</value></data>
+  <data name="RemoteAppEditWindow.PathRequired" xml:space="preserve"><value>Path must not be blank.</value></data>
+  <data name="RemoteAppEditWindow.DuplicateName" xml:space="preserve"><value>A RemoteApp with the same name already exists.</value></data>
+
+  <data name="RemoteAppCreateClientConnection.Title" xml:space="preserve"><value>RemoteAppCreateClientConnection</value></data>
+  <data name="RemoteAppCreateClientConnection.ConnectionTitle" xml:space="preserve"><value>Create Client Connection for {0}</value></data>
+  <data name="RemoteAppCreateClientConnection.EditAfterSave" xml:space="preserve"><value>Manually edit RDP file</value></data>
+  <data name="RemoteAppCreateClientConnection.CreateButton" xml:space="preserve"><value>Create...</value></data>
+  <data name="RemoteAppCreateClientConnection.CancelEditButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RemoteAppCreateClientConnection.Label13" xml:space="preserve"><value>Alternative server:</value></data>
+  <data name="RemoteAppCreateClientConnection.Label14" xml:space="preserve"><value>Port:</value></data>
+  <data name="RemoteAppCreateClientConnection.Label12" xml:space="preserve"><value>Server address:</value></data>
+  <data name="RemoteAppCreateClientConnection.AttemptDirectCheckBox" xml:space="preserve"><value>Only use RD Gateway if direct connection is unsuccessful</value></data>
+  <data name="RemoteAppCreateClientConnection.UseRDGatewayCheckBox" xml:space="preserve"><value>Use RD Gateway</value></data>
+  <data name="RemoteAppCreateClientConnection.RDGWLabel" xml:space="preserve"><value>RD Gateway address:</value></data>
+  <data name="RemoteAppCreateClientConnection.MSIRadioButton" xml:space="preserve"><value>MSI installer</value></data>
+  <data name="RemoteAppCreateClientConnection.RDPRadioButton" xml:space="preserve"><value>RDP file</value></data>
+  <data name="RemoteAppCreateClientConnection.CreateRAWebIcon" xml:space="preserve"><value>Create icon files</value></data>
+  <data name="RemoteAppCreateClientConnection.FTAButton" xml:space="preserve"><value>File type associations...</value></data>
+  <data name="RemoteAppCreateClientConnection.ShortcutDesktopCheckBox" xml:space="preserve"><value>Desktop</value></data>
+  <data name="RemoteAppCreateClientConnection.PerMachineRadioButton" xml:space="preserve"><value>Per-machine</value></data>
+  <data name="RemoteAppCreateClientConnection.PerUserRadioButton" xml:space="preserve"><value>Per-user</value></data>
+  <data name="RemoteAppCreateClientConnection.TopLevelRadioButton" xml:space="preserve"><value>Top level</value></data>
+  <data name="RemoteAppCreateClientConnection.SubfolderRadioButton" xml:space="preserve"><value>Subfolder</value></data>
+  <data name="RemoteAppCreateClientConnection.ShortcutStartCheckBox" xml:space="preserve"><value>Start Menu:</value></data>
+  <data name="RemoteAppCreateClientConnection.Label3" xml:space="preserve"><value>)</value></data>
+  <data name="RemoteAppCreateClientConnection.Label2" xml:space="preserve"><value>(</value></data>
+  <data name="RemoteAppCreateClientConnection.ShortcutTagCheckBox" xml:space="preserve"><value>Shortcut tag:</value></data>
+  <data name="RemoteAppCreateClientConnection.Label4" xml:space="preserve"><value>Install scope:</value></data>
+  <data name="RemoteAppCreateClientConnection.Label1" xml:space="preserve"><value>Place shortcuts in:</value></data>
+  <data name="RemoteAppCreateClientConnection.ResetButton" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="RemoteAppCreateClientConnection.SaveButton" xml:space="preserve"><value>Save settings</value></data>
+  <data name="RemoteAppCreateClientConnection.FTACountLabel" xml:space="preserve"><value>Count: 0</value></data>
+  <data name="RemoteAppCreateClientConnection.DisabledFTACheckBox" xml:space="preserve"><value>Disabled</value></data>
+  <data name="RemoteAppCreateClientConnection.CheckBoxCreateSignedAndUnsigned" xml:space="preserve"><value>Create Signed and Unsigned</value></data>
+  <data name="RemoteAppCreateClientConnection.CertificateLabel" xml:space="preserve"><value>Certificate:</value></data>
+  <data name="RemoteAppCreateClientConnection.CheckBoxSignRDPEnabled" xml:space="preserve"><value>Sign RDP file</value></data>
+  <data name="RemoteAppCreateClientConnection.HostTabPage" xml:space="preserve"><value>Host</value></data>
+  <data name="RemoteAppCreateClientConnection.OptionsTabPage" xml:space="preserve"><value>Options</value></data>
+  <data name="RemoteAppCreateClientConnection.RDPOptionsButton" xml:space="preserve"><value>RDP options...</value></data>
+  <data name="RemoteAppCreateClientConnection.GatewayTabPage" xml:space="preserve"><value>Gateway</value></data>
+  <data name="RemoteAppCreateClientConnection.FileTypesTabPage" xml:space="preserve"><value>File types</value></data>
+  <data name="RemoteAppCreateClientConnection.MSIOptionsTabPage" xml:space="preserve"><value>MSI options</value></data>
+  <data name="RemoteAppCreateClientConnection.SigningTabPage" xml:space="preserve"><value>Signing</value></data>
+  <data name="RemoteAppCreateClientConnection.RdpsignErrorLabel" xml:space="preserve"><value>RdpsignErrorLabel</value></data>
+  <data name="RemoteAppCreateClientConnection.RdpFilter" xml:space="preserve"><value>RDP files|*.rdp</value></data>
+  <data name="RemoteAppCreateClientConnection.MsiFilter" xml:space="preserve"><value>MSI files|*.msi</value></data>
+  <data name="RemoteAppCreateClientConnection.RDPRadioButton.ToolTip" xml:space="preserve"><value>Create an RDP file.</value></data>
+  <data name="RemoteAppCreateClientConnection.MSIRadioButton.ToolTip" xml:space="preserve"><value>Create an MSI file.</value></data>
+  <data name="RemoteAppCreateClientConnection.EditAfterSave.ToolTip" xml:space="preserve"><value>Edit the RDP connection file.</value></data>
+  <data name="RemoteAppCreateClientConnection.CreateRAWebIcon.ToolTip" xml:space="preserve"><value>Generate an icon for the application and any file type associations.&#xD;&#xA;Use this with RAWeb.</value></data>
+  <data name="RemoteAppCreateClientConnection.FTAButton.ToolTip" xml:space="preserve"><value>Set file type associations for this RemoteApp.&#xD;&#xA;Changes here will only affect this client connection. They will not be saved.</value></data>
+  <data name="RemoteAppCreateClientConnection.DisabledFTACheckBox.ToolTip" xml:space="preserve"><value>Do not include file type associations in this client connection.</value></data>
+  <data name="RemoteAppCreateClientConnection.SaveButton.ToolTip" xml:space="preserve"><value>Save window settings for next time.</value></data>
+  <data name="RemoteAppCreateClientConnection.ResetButton.ToolTip" xml:space="preserve"><value>Reset window settings to defaults.</value></data>
+  <data name="RemoteAppCreateClientConnection.CancelEditButton.ToolTip" xml:space="preserve"><value>Close and return to the main window.</value></data>
+  <data name="RemoteAppCreateClientConnection.CreateButton.ToolTip" xml:space="preserve"><value>Create the client connection and choose where to save it.</value></data>
+  <data name="RemoteAppCreateClientConnection.UseRDGatewayCheckBox.ToolTip" xml:space="preserve"><value>Use a Remote Desktop Gateway to connect to the host.</value></data>
+  <data name="RemoteAppCreateClientConnection.AttemptDirectCheckBox.ToolTip" xml:space="preserve"><value>Try a direct connection first, if that fails then use the Remote Desktop Gateway.</value></data>
+  <data name="RemoteAppCreateClientConnection.ShortcutTagCheckBox.ToolTip" xml:space="preserve"><value>Append some text to the end of each shortcut title.</value></data>
+  <data name="RemoteAppCreateClientConnection.PerMachineRadioButton.ToolTip" xml:space="preserve"><value>Should the shortcuts install for all users (per-machine), or only for the logged in user (per user)?</value></data>
+  <data name="RemoteAppCreateClientConnection.PerUserRadioButton.ToolTip" xml:space="preserve"><value>Should the shortcuts install for all users (per-machine), or only for the logged in user (per user)?</value></data>
+  <data name="RemoteAppCreateClientConnection.CheckBoxSignRDPEnabled.ToolTip" xml:space="preserve"><value>Digitally sign the RDP file.</value></data>
+  <data name="RemoteAppCreateClientConnection.CheckBoxCreateSignedAndUnsigned.ToolTip" xml:space="preserve"><value>Produce both a signed and unsigned copy of the RDP file.</value></data>
+  <data name="RemoteAppCreateClientConnection.WixRequired" xml:space="preserve"><value>MSI installer (requires WiX Toolset)</value></data>
+  <data name="RemoteAppCreateClientConnection.RdpSignRequired" xml:space="preserve"><value> * Requires rdpsign.exe.</value></data>
+  <data name="RemoteAppCreateClientConnection.NoCertificates" xml:space="preserve"><value> No certificates found.</value></data>
+  <data name="RemoteAppCreateClientConnection.AssociationCount" xml:space="preserve"><value>Count: {0}</value></data>
+  <data name="RemoteAppCreateClientConnection.CertificateRequired" xml:space="preserve"><value>You must select a certificate to sign the RDP file.</value></data>
+  <data name="RemoteAppCreateClientConnection.RdpIconFailed" xml:space="preserve"><value>Icon could not be created the RemoteApp. RDP file will still be created.</value></data>
+  <data name="RemoteAppCreateClientConnection.MsiIconFailed" xml:space="preserve"><value>There was an error loading icon:&#xD;&#xA;{0},{1}&#xD;&#xA;The MSI will still be created but the main icon will be missing.</value></data>
+  <data name="RemoteAppCreateClientConnection.TemporaryAssociations" xml:space="preserve"><value>Changes made here to File Type Associations are for this client connection only and will not be saved for next time.&#xD;&#xA;&#xD;&#xA;To make permanent changes to the File Type Associations for this RemoteApp, edit the RemoteApp.</value></data>
+  <data name="RemoteAppCreateClientConnection.SignedRdpEditWarning" xml:space="preserve"><value>You have selected "Sign RDP file" and "Manually edit RDP file".&#xD;&#xA;&#xD;&#xA;If you save any changes to a signed RDP file it will stop working.</value></data>
+  <data name="RemoteAppCreateClientConnection.ConfirmSign" xml:space="preserve"><value>Are you sure you want the RDP file to be signed?</value></data>
+  <data name="RemoteAppCreateClientConnection.ConfirmEdit" xml:space="preserve"><value>Are you sure you want to edit after saving?</value></data>
+
+  <data name="RemoteAppHostOptions.Title" xml:space="preserve"><value>Host Options</value></data>
+  <data name="RemoteAppHostOptions.TimeoutDisconnectedCheckBox" xml:space="preserve"><value>Timeout for disconnected sessions:</value></data>
+  <data name="RemoteAppHostOptions.DisableAllowListCheckBox" xml:space="preserve"><value>Disable AppAllowList</value></data>
+  <data name="RemoteAppHostOptions.Label1" xml:space="preserve"><value>seconds</value></data>
+  <data name="RemoteAppHostOptions.TimeoutIdleCheckBox" xml:space="preserve"><value>Timeout for idle sessions:</value></data>
+  <data name="RemoteAppHostOptions.Label2" xml:space="preserve"><value>seconds</value></data>
+  <data name="RemoteAppHostOptions.LogoffWhenTimoutCheckBox" xml:space="preserve"><value>Logoff sessions when time limits are reached</value></data>
+  <data name="RemoteAppHostOptions.SaveButton" xml:space="preserve"><value>Save</value></data>
+  <data name="RemoteAppHostOptions.Label3" xml:space="preserve"><value>Note: Settings here will be overridden by local policy and group policy. Some settings require a reboot.</value></data>
+  <data name="RemoteAppHostOptions.CancelEditButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RemoteAppHostOptions.AllowUnlistedRemoteProgramsCheckBox" xml:space="preserve"><value>Allow Unlisted Remote Programs</value></data>
+
+  <data name="RemoteAppFileTypeAssociation.Title" xml:space="preserve"><value>File Type Associations</value></data>
+  <data name="RemoteAppFileTypeAssociation.AssociationsTitle" xml:space="preserve"><value>File type associations for {0}</value></data>
+  <data name="RemoteAppFileTypeAssociation.FTAListView.Col.0" xml:space="preserve"><value>Extension</value></data>
+  <data name="RemoteAppFileTypeAssociation.FTAListView.Col.1" xml:space="preserve"><value>Icon Path</value></data>
+  <data name="RemoteAppFileTypeAssociation.FTAListView.Col.2" xml:space="preserve"><value>Index</value></data>
+  <data name="RemoteAppFileTypeAssociation.FTAListView.Col.3" xml:space="preserve"><value>Association</value></data>
+  <data name="RemoteAppFileTypeAssociation.CloseButton" xml:space="preserve"><value>OK</value></data>
+  <data name="RemoteAppFileTypeAssociation.CreateButton.ToolTip" xml:space="preserve"><value>Create a new File Type Association.</value></data>
+  <data name="RemoteAppFileTypeAssociation.DeleteButton.ToolTip" xml:space="preserve"><value>Delete selected File Type Association.</value></data>
+  <data name="RemoteAppFileTypeAssociation.EditButton.ToolTip" xml:space="preserve"><value>Change icon of selected File Type Association.</value></data>
+  <data name="RemoteAppFileTypeAssociation.SetAssociationButton.ToolTip" xml:space="preserve"><value>Create or remove the selected File Type Association on the current system.</value></data>
+  <data name="RemoteAppFileTypeAssociation.CloseButton.ToolTip" xml:space="preserve"><value>Save changes and close.</value></data>
+  <data name="RemoteAppFileTypeAssociation.ExistingStatus" xml:space="preserve"><value>Existing</value></data>
+  <data name="RemoteAppFileTypeAssociation.DuplicateExtension" xml:space="preserve"><value>There is already an association for filetype: {0}</value></data>
+  <data name="RemoteAppFileTypeAssociation.ConfirmRemove" xml:space="preserve"><value>Are you sure you want to remove filetype:&#xD;&#xA;.{0} ?</value></data>
+  <data name="RemoteAppFileTypeAssociation.DialogTitle" xml:space="preserve"><value>File Type Association</value></data>
+  <data name="RemoteAppFileTypeAssociation.ConfirmReplaceLocal" xml:space="preserve"><value>An association already exists on the local computer for filetype. Would you like to replace it?&#xD;&#xA;&#xD;&#xA;Warning: This association was created by another application. Replacing it can cause problems. If the existing association is working, there is no need to replace it.</value></data>
+  <data name="RemoteAppFileTypeAssociation.ConfirmRemoveLocal" xml:space="preserve"><value>Are you sure you want to remove this file type association on the local computer?</value></data>
+  <data name="RemoteAppFileTypeAssociation.LocalCreated" xml:space="preserve"><value>File type association created for {0}.</value></data>
+  <data name="RemoteAppFileTypeAssociation.LocalCreateFailed" xml:space="preserve"><value>File type association not created. There was an error.</value></data>
+
+  <data name="RemoteAppIconPicker.Title" xml:space="preserve"><value>RemoteAppIconPicker</value></data>
+  <data name="RemoteAppIconPicker.SelectTitle" xml:space="preserve"><value>Select Icon</value></data>
+  <data name="RemoteAppIconPicker.FileTypeTitle" xml:space="preserve"><value>File Type</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.0" xml:space="preserve"><value>ShortName</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.1" xml:space="preserve"><value>Name</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.2" xml:space="preserve"><value>Path</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.3" xml:space="preserve"><value>VPath</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.4" xml:space="preserve"><value>RequiredCommandLine</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.5" xml:space="preserve"><value>CommandLineSetting</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.6" xml:space="preserve"><value>IconPath</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.7" xml:space="preserve"><value>IconIndex</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.8" xml:space="preserve"><value>SecurityDescriptor</value></data>
+  <data name="RemoteAppIconPicker.IconList.Col.9" xml:space="preserve"><value>ShowInTSWA</value></data>
+  <data name="RemoteAppIconPicker.BrowseButton" xml:space="preserve"><value>Browse...</value></data>
+  <data name="RemoteAppIconPicker.CancelEditButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RemoteAppIconPicker.OKButton" xml:space="preserve"><value>OK</value></data>
+  <data name="RemoteAppIconPicker.FileTypeLabel" xml:space="preserve"><value>File type:   .</value></data>
+  <data name="RemoteAppIconPicker.IconIndexLabel" xml:space="preserve"><value>Index:</value></data>
+  <data name="RemoteAppIconPicker.BrowseButton.ToolTip" xml:space="preserve"><value>Browse for a file that contains icons.</value></data>
+  <data name="RemoteAppIconPicker.CancelEditButton.ToolTip" xml:space="preserve"><value>Discard changes and close.</value></data>
+  <data name="RemoteAppIconPicker.OKButton.ToolTip" xml:space="preserve"><value>Choose the selected icon.</value></data>
+  <data name="RemoteAppIconPicker.LoadIconsFailed" xml:space="preserve"><value>There was an error loading icons from:&#xD;&#xA;{0}&#xD;&#xA;Icons may still be usable, but you can not select one using the icon picker.</value></data>
+
+  <data name="RemoteAppAboutWindow.Title" xml:space="preserve"><value>RemoteAppAboutWindow</value></data>
+  <data name="RemoteAppAboutWindow.AboutTitle" xml:space="preserve"><value>About {0}</value></data>
+  <data name="RemoteAppAboutWindow.TitleLabel" xml:space="preserve"><value>RemoteApp Tool</value></data>
+  <data name="RemoteAppAboutWindow.VersionLabel" xml:space="preserve"><value>Version 0.0.0.0</value></data>
+  <data name="RemoteAppAboutWindow.Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="RemoteAppAboutWindow.CopyrightLabel" xml:space="preserve"><value>Kim Knight, Brian Gale</value></data>
+  <data name="RemoteAppAboutWindow.SiteLinkLabel" xml:space="preserve"><value>https://github.com/kimmknight/remoteapptool</value></data>
+  <data name="RemoteAppAboutWindow.IconLibCreatedByLabel" xml:space="preserve"><value>Created by CastorTiu</value></data>
+  <data name="RemoteAppAboutWindow.IconLibLabel" xml:space="preserve"><value>IconLib</value></data>
+  <data name="RemoteAppAboutWindow.IconLibLinkLabel" xml:space="preserve"><value>https://creativecommons.org/licenses/by-sa/3.0/</value></data>
+  <data name="RemoteAppAboutWindow.IconLibLicenceTextLabel" xml:space="preserve"><value>Licensed under a Creative Commons&#xD;&#xA;Attribution-Share Alike 3.0 Unported License</value></data>
+  <data name="RemoteAppAboutWindow.RemoteAppToolLicenceTextLabel" xml:space="preserve"><value>Licensed under The MIT License</value></data>
+
+  <data name="RDPOptionsWindow.Title" xml:space="preserve"><value>Additional RDP Options</value></data>
+  <data name="RDPOptionsWindow.Label1" xml:space="preserve"><value>Set value:</value></data>
+  <data name="RDPOptionsWindow.ChangedOptionsListView.Col.0" xml:space="preserve"><value>Option</value></data>
+  <data name="RDPOptionsWindow.ChangedOptionsListView.Col.1" xml:space="preserve"><value>Type</value></data>
+  <data name="RDPOptionsWindow.ChangedOptionsListView.Col.2" xml:space="preserve"><value>Value</value></data>
+  <data name="RDPOptionsWindow.SaveButton" xml:space="preserve"><value>Close</value></data>
+  <data name="RDPOptionsWindow.ResetButton" xml:space="preserve"><value>Clear all</value></data>
+  <data name="RDPOptionsWindow.Label2" xml:space="preserve"><value>Selected options:</value></data>
+  <data name="RDPOptionsWindow.DefaultsButton" xml:space="preserve"><value>Defaults</value></data>
+  <data name="RDPOptionsWindow.DefaultValue" xml:space="preserve"><value>Default: {0}</value></data>
+</root>

@@ -3,12 +3,13 @@
     Dim NoValidate As Boolean = False
 
     Public Function PickIcon(DefaultPath As String, Optional DefaultIndex As Integer = 0) As RemoteAppLib.IconSelection
+        ApplyLanguage()
         Me.FileTypeLabel.Visible = False
         Me.FileTypeTextBox.Visible = False
         Me.IconIndexLabel.Visible = False
         Me.IconIndexTextBox.Visible = False
 
-        Me.Text = "Select Icon"
+        Me.Text = Localization.T("RemoteAppIconPicker.SelectTitle", "Select Icon")
 
         Me.IconPathTextBox.Text = DefaultPath
         Me.IconIndexTextBox.Text = DefaultIndex.ToString
@@ -29,6 +30,7 @@
 
     Public Function ManageFTA(DefaultPath As String, Optional DefaultIndex As Integer = 0, Optional FileType As String = ".xyz", Optional IsEdit As Boolean = False) As RemoteAppLib.FileTypeAssociation
 
+        ApplyLanguage()
         Dim FTA As New RemoteAppLib.FileTypeAssociation
 
         Me.FileTypeLabel.Visible = True
@@ -43,7 +45,7 @@
             FileTypeTextBox.ReadOnly = False
         End If
 
-        Me.Text = "File Type"
+        Me.Text = Localization.T("RemoteAppIconPicker.FileTypeTitle", "File Type")
 
         Me.FileTypeTextBox.Text = FileType
         Me.IconPathTextBox.Text = DefaultPath
@@ -63,8 +65,14 @@
 
     End Function
 
+    Private Sub ApplyLanguage()
+        Localization.Apply(Me)
+        FileBrowserIcon.Title = Localization.T("Common.BrowseDialog", "Browse...")
+        FileBrowserIcon.Filter = Localization.T("Common.IconFilter", "Icons|*.exe;*.dll;*.ico|All files|*.*")
+    End Sub
+
     Private Function LoadIcons() As Boolean
-        Me.IconList.Clear()
+        Me.IconList.Items.Clear()
         Me.SmallIcons.Images.Clear()
         Dim IconError As Boolean = False
 
@@ -82,7 +90,10 @@
                 IconError = True
                 NoValidate = True
                 Me.OKButton.Enabled = True
-                MessageBox.Show("There was an error loading icons from:" & vbCrLf & Me.IconPathTextBox.Text & vbCrLf & "Icons may still be usable, but you can not select one using the icon picker.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+                MessageBox.Show(Localization.TF("RemoteAppIconPicker.LoadIconsFailed",
+                                                "There was an error loading icons from:" & vbCrLf & "{0}" & vbCrLf & "Icons may still be usable, but you can not select one using the icon picker.",
+                                                Me.IconPathTextBox.Text),
+                                Localization.T("Common.Warning", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
                 Me.IconIndexTextBox.Text = "0"
                 Me.IconIndexTextBox.ReadOnly = False
             End Try

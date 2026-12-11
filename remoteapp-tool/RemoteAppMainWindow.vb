@@ -4,6 +4,8 @@ Imports RemoteAppLib
 
 Public Class RemoteAppMainWindow
 
+    Private ReadOnly LanguageMenu As New ToolStripMenuItem("Language") With {.Name = "LanguageMenu"}
+
     Private Sub RemoteAppMainWindow_Disposed(sender As Object, e As EventArgs) Handles Me.Disposed
         If Not Me.WindowState = FormWindowState.Maximized Then
             My.Settings.MainWindowWidth = Me.Width
@@ -12,24 +14,57 @@ Public Class RemoteAppMainWindow
     End Sub
 
     Private Sub RemoteAppMainWindow_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        DpiHelper.ConfigureDpiScaling(Me)
+        AddLanguageMenu()
+        ApplyLanguage()
+
         Dim sra As New SystemRemoteApps
         sra.Init()
         
         Try
             TestIconLib()
         Catch ex As System.IO.FileNotFoundException
-            MessageBox.Show("IconLib.dll is unavailable. Please add it to the RemoteApp Tool folder.")
+            MessageBox.Show(Localization.T("RemoteAppMainWindow.IconLibMissing", "IconLib.dll is unavailable. Please add it to the RemoteApp Tool folder."))
             End
         End Try
 
-        Me.Text = My.Application.Info.Title & " " & My.Application.Info.Version.ToString & " (" & System.Net.Dns.GetHostName & ")"
         If Not My.Computer.Keyboard.ShiftKeyDown Then
             If Not My.Settings.MainWindowWidth < Me.MinimumSize.Width Then Me.Width = My.Settings.MainWindowWidth
             If Not My.Settings.MainWindowHeight < Me.MinimumSize.Height Then Me.Height = My.Settings.MainWindowHeight
         End If
-        HelpSystem.SetupTips(Me)
+        If System.IO.File.Exists("tips.txt") Then HelpSystem.SetupTips(Me)
         AddSysMenuItems()
         ReloadApps()
+    End Sub
+
+    Private Sub AddLanguageMenu()
+        AddLanguageOption("LanguageAuto", "Auto", "", True)
+        AddLanguageOption("LanguageEnglish", "English", "en", False)
+        AddLanguageOption("LanguageChinese", "Chinese (Simplified)", "zh-CN", False)
+        HelpToolStripMenuItem.DropDownItems.Add(LanguageMenu)
+    End Sub
+
+    Private Sub AddLanguageOption(itemName As String, caption As String, cultureName As String, selected As Boolean)
+        Dim item As New ToolStripMenuItem(caption) With {.Name = itemName, .Tag = cultureName, .Checked = selected}
+        AddHandler item.Click, AddressOf LanguageOption_Click
+        LanguageMenu.DropDownItems.Add(item)
+    End Sub
+
+    Private Sub LanguageOption_Click(sender As Object, e As EventArgs)
+        Dim selectedItem As ToolStripMenuItem = DirectCast(sender, ToolStripMenuItem)
+        Localization.SetLanguage(DirectCast(selectedItem.Tag, String))
+        For Each item As ToolStripMenuItem In LanguageMenu.DropDownItems
+            item.Checked = item Is selectedItem
+        Next
+        ApplyLanguage()
+        ModifyMenu(GetSystemMenu(Me.Handle, False), 1001, MF_STRING, New IntPtr(1001), AboutToolStripMenuItem.Text)
+    End Sub
+
+    Private Sub ApplyLanguage()
+        Localization.Apply(Me)
+        Me.Text = Localization.TF("RemoteAppMainWindow.TitleWithVersion", "{0} {1} ({2})",
+                                  My.Application.Info.Title, My.Application.Info.Version.ToString(), System.Net.Dns.GetHostName())
+        BackupSaveFileDialog.Filter = Localization.T("RemoteAppMainWindow.BackupSaveFileDialog.Filter", BackupSaveFileDialog.Filter)
     End Sub
 
     Public Sub ReloadApps()
@@ -44,7 +79,7 @@ Public Class RemoteAppMainWindow
             SelectedName = Me.AppList.SelectedItems(0).Text
         End If
 
-        Me.AppList.Clear()
+        Me.AppList.Items.Clear()
 
         Dim SystemApps As New SystemRemoteApps
         Dim Apps As New RemoteAppCollection
@@ -136,7 +171,8 @@ Public Class RemoteAppMainWindow
     End Sub
 
     Private Sub DeleteRemoteApp(ByVal AppName As String)
-        If MessageBox.Show("Are you sure you want to remove " & AppName & "?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = Windows.Forms.DialogResult.Yes Then
+        If MessageBox.Show(Localization.TF("RemoteAppMainWindow.ConfirmRemove", "Are you sure you want to remove {0}?", AppName),
+                           Localization.T("Common.Confirm", "Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) = Windows.Forms.DialogResult.Yes Then
             Dim sra As New SystemRemoteApps
             sra.DeleteApp(AppName)
         End If
@@ -148,7 +184,8 @@ Public Class RemoteAppMainWindow
     End Sub
 
     'System Menu Code (for about box)
-    Private Declare Function AppendMenu Lib "user32.dll" Alias "AppendMenuA" (ByVal hMenu As IntPtr, ByVal uFlags As Int32, ByVal uIDNewItem As IntPtr, ByVal lpNewItem As String) As Boolean
+    Private Declare Unicode Function AppendMenu Lib "user32.dll" Alias "AppendMenuW" (ByVal hMenu As IntPtr, ByVal uFlags As Int32, ByVal uIDNewItem As IntPtr, ByVal lpNewItem As String) As Boolean
+    Private Declare Unicode Function ModifyMenu Lib "user32.dll" Alias "ModifyMenuW" (ByVal hMenu As IntPtr, ByVal uPosition As Integer, ByVal uFlags As Integer, ByVal uIDNewItem As IntPtr, ByVal lpNewItem As String) As Boolean
     Private Declare Function GetSystemMenu Lib "user32.dll" (ByVal hWnd As IntPtr, ByVal bRevert As Boolean) As IntPtr
     Private Const MF_STRING As Integer = &H0
     Private Const MF_SEPARATOR As Integer = &H800
@@ -158,9 +195,9 @@ Public Class RemoteAppMainWindow
         'Get the System Menus Handle.
         Dim hSysMenu As IntPtr = GetSystemMenu(Me.Handle, False)
         'Add a standard Separator Item.
-        AppendMenu(hSysMenu, MF_SEPARATOR, 1000, Nothing)
+        AppendMenu(hSysMenu, MF_SEPARATOR, New IntPtr(1000), Nothing)
         'Add an About Menu Item.
-        AppendMenu(hSysMenu, MF_STRING, 1001, "About...")
+        AppendMenu(hSysMenu, MF_STRING, New IntPtr(1001), AboutToolStripMenuItem.Text)
     End Sub
 
     Protected Overrides Sub WndProc(ByRef m As System.Windows.Forms.Message)
@@ -168,7 +205,7 @@ Public Class RemoteAppMainWindow
         If (m.Msg = WM_SYSCOMMAND) Then
             Select Case m.WParam.ToInt32
                 Case 1001
-                    RemoteAppAboutWindow.ShowDialog()
+                    RemoteAppAboutWindow.ShowAbout()
             End Select
         End If
     End Sub
@@ -184,7 +221,7 @@ Public Class RemoteAppMainWindow
     End Sub
 
     Private Sub AboutToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles AboutToolStripMenuItem.Click
-        RemoteAppAboutWindow.ShowDialog()
+        RemoteAppAboutWindow.ShowAbout()
     End Sub
 
     Private Sub ExitToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles ExitToolStripMenuItem.Click

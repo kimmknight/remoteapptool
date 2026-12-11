@@ -106,6 +106,7 @@
 
     ' Main function that prepares and opens the window (to be called from elsewhere)
     Public Function EditAdditionalOptions(additionalOptions As String(,))
+        Localization.Apply(Me)
         ' Copy options, load additional options, and update the changed options
         CopyOptions()
         LoadAdditionalOptions(additionalOptions)
@@ -160,7 +161,8 @@
         Dim valueText = changedOptions(selectedRow, 3)
 
         If optionsList(selectedRow, 3) <> "" Then
-            descriptionText = descriptionText & vbCrLf & vbCrLf & "Default: " & optionsList(selectedRow, 3)
+            descriptionText = descriptionText & vbCrLf & vbCrLf &
+                Localization.TF("RDPOptionsWindow.DefaultValue", "Default: {0}", optionsList(selectedRow, 3))
         End If
 
         DescriptionTextBox.Text = descriptionText
