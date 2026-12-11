@@ -27,14 +27,14 @@
 
         If Not My.Computer.FileSystem.FileExists(cmdRdpPath) Then LogText("Error: Unable to find RDP file: " & cmdRdpPath, True)
 
-        If Not cmdSwitches.ToUpper.Contains("D") Then
-            If Not cmdSwitches.ToUpper.Contains("S") Then
+        If Not cmdSwitches.ToUpperInvariant().Contains("D") Then
+            If Not cmdSwitches.ToUpperInvariant().Contains("S") Then
                 cmdSwitches += "DS"
             End If
         End If
 
 
-        PrepareRDP2MSI(cmdRdpPath, cmdSwitches.ToUpper)
+        PrepareRDP2MSI(cmdRdpPath, cmdSwitches.ToUpperInvariant())
     End Sub
 
     Sub ShowUsage()
@@ -57,7 +57,7 @@
 
     Private Sub PrepareRDP2MSI(rdpFilePath As String, Optional cmdSwitches As String = "DS")
         If Not My.Computer.FileSystem.FileExists(rdpFilePath) Then LogText("Error: Unable to find RDP file: " & rdpFilePath, True)
-        If Not rdpFilePath.ToLower.EndsWith(".rdp") Then LogText("Error: Input file must be an RDP file.", True)
+        If Not rdpFilePath.ToLowerInvariant().EndsWith(".rdp") Then LogText("Error: Input file must be an RDP file.", True)
 
         Dim RDP As New RDP2MSIlib.RDP
         RDP.rdpPath = rdpFilePath
@@ -76,7 +76,7 @@
             LogText("RDP file type: RemoteApp")
             LogText("App full name: " & RemoteAppFullName)
         End If
-        LogText("Command line switches: " & cmdSwitches.ToUpper)
+        LogText("Command line switches: " & cmdSwitches.ToUpperInvariant())
 
 
         RDP.ShortcutInStart = cmdSwitches.Contains("S")

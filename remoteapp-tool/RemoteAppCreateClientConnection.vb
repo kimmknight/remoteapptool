@@ -6,11 +6,14 @@ Public Class RemoteAppCreateClientConnection
 
     Public Sub CreateClientConnection(SelectedRemoteApp As RemoteAppLib.RemoteApp)
 
+        Localization.Apply(Me)
+        FileSaveRDP.Filter = Localization.T("RemoteAppCreateClientConnection.RdpFilter", "RDP files|*.rdp")
+        FileSaveMSI.Filter = Localization.T("RemoteAppCreateClientConnection.MsiFilter", "MSI files|*.msi")
         RemoteApp = SelectedRemoteApp
 
         Dim rdpSign As New RDPSign.RDPSign
         Dim RemoteAppShortName = RemoteApp.Name
-        Me.Text = "Create Client Connection for " & RemoteAppShortName
+        Me.Text = Localization.TF("RemoteAppCreateClientConnection.ConnectionTitle", "Create Client Connection for {0}", RemoteAppShortName)
         Me.RdpsignErrorLabel.Text = ""
 
         CertificateComboBox.Items.AddRange(rdpSign.GetCertificateFriendlyName)
@@ -32,26 +35,30 @@ Public Class RemoteAppCreateClientConnection
         If Not wx.WixInstalled Then
             RDPRadioButton.Checked = True
             MSIRadioButton.Enabled = False
-            MSIRadioButton.Text = "MSI installer (requires WiX Toolset)"
+            MSIRadioButton.Text = Localization.T("RemoteAppCreateClientConnection.WixRequired", "MSI installer (requires WiX Toolset)")
         End If
 
         If Not My.Computer.FileSystem.FileExists(rdpSign.GetRdpsignExeLocation) Then
             SigningTabPage.Enabled = False
-            RdpsignErrorLabel.Text += " * Requires rdpsign.exe."
+            RdpsignErrorLabel.Text += Localization.T("RemoteAppCreateClientConnection.RdpSignRequired", " * Requires rdpsign.exe.")
             SigningTabPage.Tag = "noexe"
             CheckBoxSignRDPEnabled.Checked = False
             CheckBoxCreateSignedAndUnsigned.Checked = False
             CertificateComboBox.Text = ""
         End If
 
-        If Not RemoteApp.FileTypeAssociations Is Nothing Then _
-        FTACountLabel.Text = "Count: " & RemoteApp.FileTypeAssociations.Count
+        UpdateAssociationCount()
 
         Me.RDPRadioButton.Focus()
-        HelpSystem.SetupTips(Me)
+        If System.IO.File.Exists("tips.txt") Then HelpSystem.SetupTips(Me)
         Me.ShowDialog()
         RemoteAppMainWindow.ReloadApps()
         Me.Dispose()
+    End Sub
+
+    Private Sub UpdateAssociationCount()
+        Dim count As Integer = If(RemoteApp.FileTypeAssociations Is Nothing, 0, RemoteApp.FileTypeAssociations.Count)
+        FTACountLabel.Text = Localization.TF("RemoteAppCreateClientConnection.AssociationCount", "Count: {0}", count)
     End Sub
 
     Sub ResetCCWindowSettings()
@@ -148,7 +155,7 @@ Public Class RemoteAppCreateClientConnection
         ElseIf CertificateComboBox.Items.Count > 0 Then
             CertificateComboBox.SelectedIndex() = 0
         ElseIf Not SigningTabPage.Tag = "noexe" Then
-            RdpsignErrorLabel.Text += " No certificates found."
+            RdpsignErrorLabel.Text += Localization.T("RemoteAppCreateClientConnection.NoCertificates", " No certificates found.")
             SigningTabPage.Enabled = False
             CheckBoxSignRDPEnabled.Checked = False
             CheckBoxCreateSignedAndUnsigned.Checked = False
@@ -198,7 +205,8 @@ Public Class RemoteAppCreateClientConnection
         Dim TempMSIPath = ""
 
         If CheckBoxSignRDPEnabled.Checked And CertificateComboBox.SelectedItem = "" Then
-            MessageBox.Show("You must select a certificate to sign the RDP file.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show(Localization.T("RemoteAppCreateClientConnection.CertificateRequired", "You must select a certificate to sign the RDP file."),
+                            Localization.T("Common.Error", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error)
             Return
         End If
 
@@ -234,7 +242,8 @@ Public Class RemoteAppCreateClientConnection
             If CreateRAWebIcon.Checked Then
                 Dim IconFilePath = Microsoft.VisualBasic.Left(RDPPath, RDPPath.Length - 4) & ".ico"
                 If ExtractToIco(RemoteApp.IconPath, RemoteApp.IconIndex, IconFilePath) = False Then
-                    MessageBox.Show("Icon could not be created the RemoteApp. RDP file will still be created.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+                    MessageBox.Show(Localization.T("RemoteAppCreateClientConnection.RdpIconFailed", "Icon could not be created the RemoteApp. RDP file will still be created."),
+                                    Localization.T("Common.Warning", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
                 End If
                 ' Check if there are file type associations before trying to work with the file type association icons
                 If Not (RemoteApp.FileTypeAssociations Is Nothing) Then
@@ -264,7 +273,10 @@ Public Class RemoteAppCreateClientConnection
             FilesToDelete.Add(RDPPath)
 
             If ExtractToIco(RemoteApp.IconPath, RemoteApp.IconIndex, IconFilePath) = False Then
-                MessageBox.Show("There was an error loading icon:" & vbCrLf & RemoteApp.IconPath & "," & RemoteApp.IconIndex & vbCrLf & "The MSI will still be created but the main icon will be missing.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+                MessageBox.Show(Localization.TF("RemoteAppCreateClientConnection.MsiIconFailed",
+                                                "There was an error loading icon:" & vbCrLf & "{0},{1}" & vbCrLf & "The MSI will still be created but the main icon will be missing.",
+                                                RemoteApp.IconPath, RemoteApp.IconIndex),
+                                Localization.T("Common.Warning", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
             Else
                 FilesToDelete.Add(IconFilePath)
             End If
@@ -354,11 +366,12 @@ Public Class RemoteAppCreateClientConnection
     End Function
 
     Private Sub FTAButton_Click(sender As Object, e As EventArgs) Handles FTAButton.Click
-        MessageBox.Show(Me, "Changes made here to File Type Associations are for this client connection only and will not be saved for next time." & vbCrLf & vbCrLf &
-               "To make permanent changes to the File Type Associations for this RemoteApp, edit the RemoteApp.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        MessageBox.Show(Me, Localization.T("RemoteAppCreateClientConnection.TemporaryAssociations",
+                                          "Changes made here to File Type Associations are for this client connection only and will not be saved for next time." & vbCrLf & vbCrLf &
+                                          "To make permanent changes to the File Type Associations for this RemoteApp, edit the RemoteApp."),
+                        Localization.T("Common.Information", "Information"), MessageBoxButtons.OK, MessageBoxIcon.Information)
         RemoteApp = RemoteAppFileTypeAssociation.EditFileTypes(RemoteApp)
-        If Not RemoteApp.FileTypeAssociations Is Nothing Then _
-        FTACountLabel.Text = "Count: " & RemoteApp.FileTypeAssociations.Count
+        UpdateAssociationCount()
 
     End Sub
 
@@ -405,7 +418,7 @@ Public Class RemoteAppCreateClientConnection
     Private Sub CheckBoxSignRDPEnabled_CheckedChanged(sender As Object, e As EventArgs) Handles CheckBoxSignRDPEnabled.CheckedChanged
         CertificateComboBox.Enabled = CheckBoxSignRDPEnabled.Checked
         If (EditAfterSave.Checked And CheckBoxSignRDPEnabled.Checked) Then
-            If MessageBox.Show("You have selected ""Sign RDP file"" and ""Manually edit RDP file""." & vbCrLf & vbCrLf & "If you save any changes to a signed RDP file it will stop working." & vbCrLf & vbCrLf & "Are you sure you want the RDP file to be signed?", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) = DialogResult.Yes Then
+            If ConfirmSignedRdpEdit(Localization.T("RemoteAppCreateClientConnection.ConfirmSign", "Are you sure you want the RDP file to be signed?")) Then
                 CheckBoxSignRDPEnabled.Checked = True
             Else
                 CheckBoxSignRDPEnabled.Checked = False
@@ -415,7 +428,7 @@ Public Class RemoteAppCreateClientConnection
 
     Private Sub EditAfterSave_CheckedChanged(sender As Object, e As EventArgs) Handles EditAfterSave.CheckedChanged
         If (EditAfterSave.Checked And CheckBoxSignRDPEnabled.Checked) Then
-            If MessageBox.Show("You have selected ""Sign RDP file"" and ""Manually edit RDP file""." & vbCrLf & vbCrLf & "If you save any changes to a signed RDP file it will stop working." & vbCrLf & vbCrLf & "Are you sure you want to edit after saving?", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) = DialogResult.Yes Then
+            If ConfirmSignedRdpEdit(Localization.T("RemoteAppCreateClientConnection.ConfirmEdit", "Are you sure you want to edit after saving?")) Then
                 EditAfterSave.Checked = True
             Else
                 EditAfterSave.Checked = False
@@ -423,6 +436,14 @@ Public Class RemoteAppCreateClientConnection
         End If
 
     End Sub
+
+    Private Function ConfirmSignedRdpEdit(question As String) As Boolean
+        Dim warning As String = Localization.T("RemoteAppCreateClientConnection.SignedRdpEditWarning",
+                                               "You have selected ""Sign RDP file"" and ""Manually edit RDP file""." & vbCrLf & vbCrLf &
+                                               "If you save any changes to a signed RDP file it will stop working.")
+        Return MessageBox.Show(warning & vbCrLf & vbCrLf & question, Localization.T("Common.Warning", "Warning"),
+                               MessageBoxButtons.YesNo, MessageBoxIcon.Warning) = DialogResult.Yes
+    End Function
 
     Private Sub CheckBoxCreateSignedAndUnsigned_CheckedChanged(sender As Object, e As EventArgs) Handles CheckBoxCreateSignedAndUnsigned.CheckedChanged
         If CheckBoxCreateSignedAndUnsigned.Checked = True Then

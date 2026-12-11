@@ -4,8 +4,9 @@
 
     Public Function EditFileTypes(SelectedRemoteApp As RemoteAppLib.RemoteApp) As RemoteAppLib.RemoteApp
         RemoteApp = SelectedRemoteApp
-        Me.Text = "File type associations for " & RemoteApp.Name
-        HelpSystem.SetupTips(Me)
+        Localization.Apply(Me)
+        Me.Text = Localization.TF("RemoteAppFileTypeAssociation.AssociationsTitle", "File type associations for {0}", RemoteApp.Name)
+        If System.IO.File.Exists("tips.txt") Then HelpSystem.SetupTips(Me)
         LoadFTAs()
         Me.ShowDialog()
         Me.Dispose()
@@ -36,14 +37,14 @@
                 Dim ftaStatus As String
                 If LocalFtaModule.DoesFTAExist(fta.Extension) Then
                     'FTA exists - created by another app
-                    ftaStatus = "Existing"
+                    ftaStatus = Localization.T("RemoteAppFileTypeAssociation.ExistingStatus", "Existing")
                     If LocalFtaModule.IsFTAMine(fta.Extension) Then
                         'FTA exists - created by RemoteApp Tool
-                        ftaStatus = "Yes"
+                        ftaStatus = Localization.T("Common.Yes", "Yes")
                     End If
                 Else
                     'FTA does not exist
-                    ftaStatus = "No"
+                    ftaStatus = Localization.T("Common.No", "No")
                 End If
 
 
@@ -73,7 +74,8 @@
             If Not SameFTA Then
                 RemoteApp.FileTypeAssociations.Add(FTA)
             Else
-                MessageBox.Show("There is already an association for filetype: " & FTA.Extension, "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
+                MessageBox.Show(Localization.TF("RemoteAppFileTypeAssociation.DuplicateExtension", "There is already an association for filetype: {0}", FTA.Extension),
+                                Localization.T("Common.Error", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Stop)
             End If
 
         End If
@@ -108,7 +110,8 @@
 
     Private Sub DeleteButton_Click(sender As Object, e As EventArgs) Handles DeleteButton.Click
         Dim FileType = FTAListView.SelectedItems(0).Text
-        If MessageBox.Show("Are you sure you want to remove filetype:" & vbCrLf & "." & FileType & " ?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = Windows.Forms.DialogResult.Yes Then
+        If MessageBox.Show(Localization.TF("RemoteAppFileTypeAssociation.ConfirmRemove", "Are you sure you want to remove filetype:" & vbCrLf & ".{0} ?", FileType),
+                           Localization.T("Common.Confirm", "Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = Windows.Forms.DialogResult.Yes Then
             Dim IconPath = FTAListView.SelectedItems(0).SubItems(0).Text
             Dim IconIndex = FTAListView.SelectedItems(0).SubItems(1).Text
             Dim FTAtoRemove As New RemoteAppLib.FileTypeAssociation
@@ -153,24 +156,26 @@
         fta.IconIndex = FTAListView.SelectedItems(0).SubItems(2).Text
 
         Dim MsgBoxResult As Windows.Forms.DialogResult = Windows.Forms.DialogResult.Cancel
+        Dim caption As String = Localization.T("RemoteAppFileTypeAssociation.DialogTitle", "File Type Association")
 
         If LocalFtaModule.DoesFTAExist(fta.Extension) Then
             'An existing association was found
             If Not IsFTAMine(fta.Extension) Then
                 'FTA found and belongs to another application (replace?)
-                MsgBoxResult = MessageBox.Show("An association already exists on the local computer for filetype. " & _
-                                                    "Would you like to replace it?" & vbCrLf & vbCrLf & _
-                                                    "Warning: This association was created by another application. " & _
-                                                    "Replacing it can cause problems. " & _
-                                                    "If the existing association is working, there is no need to replace it.", _
-                                                    "File Type Association", _
+                MsgBoxResult = MessageBox.Show(Localization.T("RemoteAppFileTypeAssociation.ConfirmReplaceLocal",
+                                                     "An association already exists on the local computer for filetype. " &
+                                                     "Would you like to replace it?" & vbCrLf & vbCrLf &
+                                                     "Warning: This association was created by another application. " &
+                                                     "Replacing it can cause problems. " &
+                                                     "If the existing association is working, there is no need to replace it."),
+                                                     caption,
                                                     MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation)
                 If MsgBoxResult = Windows.Forms.DialogResult.Yes Then _
                     LocalFtaModule.CreateFTA(fta, RemoteApp.Path, RemoteApp.Name, True)
             Else
                 'FTA found and belongs to RemoteApp Tool (remove)
-                MsgBoxResult = MessageBox.Show("Are you sure you want to remove this file type association on the local computer?", _
-                                                    "File Type Association", _
+                MsgBoxResult = MessageBox.Show(Localization.T("RemoteAppFileTypeAssociation.ConfirmRemoveLocal", "Are you sure you want to remove this file type association on the local computer?"),
+                                                     caption,
                                                     MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation)
                 If MsgBoxResult = Windows.Forms.DialogResult.Yes Then _
                     LocalFtaModule.DeleteFTA(fta.Extension)
@@ -179,9 +184,11 @@
         Else
             'FTA not found (create)
             If LocalFtaModule.CreateFTA(fta, RemoteApp.Path, RemoteApp.Name) = True Then
-                MessageBox.Show("File type association created for " & fta.Extension & ".", "File Type Association", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show(Localization.TF("RemoteAppFileTypeAssociation.LocalCreated", "File type association created for {0}.", fta.Extension),
+                                caption, MessageBoxButtons.OK, MessageBoxIcon.Information)
             Else
-                MessageBox.Show("File type association not created. There was an error.", "File Type Association", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show(Localization.T("RemoteAppFileTypeAssociation.LocalCreateFailed", "File type association not created. There was an error."),
+                                caption, MessageBoxButtons.OK, MessageBoxIcon.Error)
             End If
 
         End If

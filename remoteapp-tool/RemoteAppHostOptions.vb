@@ -56,6 +56,7 @@
     End Sub
 
     Public Sub SetValues()
+        Localization.Apply(Me)
         On Error Resume Next
 
         Dim PolicyKeyString = "SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services"

@@ -3,13 +3,14 @@
 Public Class RemoteAppEditWindow
 
     Private RemoteApp As New RemoteApp
+    Private IsCreating As Boolean
 
     Public Function EditRemoteApp(SelectedRemoteApp As RemoteApp) As RemoteApp
-        HelpSystem.SetupTips(Me)
+        IsCreating = False
         RemoteApp = SelectedRemoteApp
-        Me.Text = "Properties of " & RemoteApp.Name
         Me.Size = Me.MinimumSize
-        HelpSystem.SetupTips(Me)
+        ApplyLanguage()
+        Me.Text = Localization.TF("RemoteAppEditWindow.PropertiesTitle", "Properties of {0}", RemoteApp.Name)
         Me.LoadValues()
         Dim dlgResult = Me.ShowDialog()
         Me.Dispose()
@@ -17,9 +18,10 @@ Public Class RemoteAppEditWindow
     End Function
 
     Public Function CreateRemoteApp(Optional Advanced As Boolean = False) As RemoteApp
-        Me.Text = "New RemoteApp"
+        IsCreating = True
         Me.Size = Me.MinimumSize
-        HelpSystem.SetupTips(Me)
+        ApplyLanguage()
+        Me.Text = Localization.T("RemoteAppEditWindow.NewTitle", "New RemoteApp")
         Me.CommandLineOptionCombo.SelectedIndex = 1
         Me.TSWAbox.SelectedIndex = 0
         Me.FTAButton.Enabled = False
@@ -39,16 +41,24 @@ Public Class RemoteAppEditWindow
         Return RemoteApp
     End Function
 
-    Private Sub SetToolTips()
-        Dim toolTip1 As New ToolTip()
-        ' Set up the delays for the ToolTip.
-        toolTip1.AutoPopDelay = 5000
-        toolTip1.InitialDelay = 1000
-        toolTip1.ReshowDelay = 500
+    Private Sub ApplyLanguage()
+        Localization.Apply(Me)
+        If System.IO.File.Exists("tips.txt") Then HelpSystem.SetupTips(Me)
 
-        toolTip1.SetToolTip(Me.BrowseIconPath, "Select an icon")
-        toolTip1.SetToolTip(Me.BrowsePath, "Browse for application")
-        toolTip1.SetToolTip(Me.IconResetButton, "Reset icon to application default")
+        ' These fixed choices are stored by index; keep their order unchanged.
+        TSWAbox.Items(0) = Localization.T("Common.No", "No")
+        TSWAbox.Items(1) = Localization.T("Common.Yes", "Yes")
+        CommandLineOptionCombo.Items(0) = Localization.T("RemoteAppEditWindow.CommandLineDisabled", "Disabled")
+        CommandLineOptionCombo.Items(1) = Localization.T("RemoteAppEditWindow.CommandLineOptional", "Optional")
+        CommandLineOptionCombo.Items(2) = Localization.T("RemoteAppEditWindow.CommandLineEnforced", "Enforced")
+
+        For Each dialog As OpenFileDialog In {FileBrowserPath, FileBrowserIcon, FileBrowserVPath}
+            dialog.Title = Localization.T("Common.BrowseDialog", "Browse...")
+        Next
+        Dim programFilter As String = Localization.T("Common.ProgramFilter", "Programs|*.exe;*.com;*.cmd;*.bat|All files|*.*")
+        FileBrowserPath.Filter = programFilter
+        FileBrowserVPath.Filter = programFilter
+        FileBrowserIcon.Filter = Localization.T("Common.IconFilter", "Icons|*.exe;*.dll;*.ico|All files|*.*")
     End Sub
 
     Sub LoadValues()
@@ -112,7 +122,7 @@ Public Class RemoteAppEditWindow
             Me.PathText.Text = FilePath
             RemoteApp.Path = FilePath
             If Me.IconPathText.Text = "" Then RemoteApp.IconPath = FilePath
-            If FilePath.ToLower.EndsWith(".exe") Then
+            If FilePath.ToLowerInvariant().EndsWith(".exe") Then
                 Dim title = GetEXETitle(FilePath)
                 If Me.ShortNameText.Text = "" Then RemoteApp.Name = FixShortAppName(title)
                 If Me.FullNameText.Text = "" Then RemoteApp.FullName = title
@@ -126,7 +136,9 @@ Public Class RemoteAppEditWindow
 
         Dim SysApps As New SystemRemoteApps
 
-        If (Not RemoteApp.Name Is Nothing) And Not (Me.Text = "New RemoteApp") Then If Not RemoteApp.Name = ShortName Then SysApps.RenameApp(RemoteApp.Name, ShortName)
+        If RemoteApp.Name IsNot Nothing AndAlso Not IsCreating AndAlso RemoteApp.Name <> ShortName Then
+            SysApps.RenameApp(RemoteApp.Name, ShortName)
+        End If
 
         RemoteApp.Name = ShortName
         RemoteApp.FullName = FullName
@@ -162,43 +174,28 @@ Public Class RemoteAppEditWindow
     End Sub
 
     Private Sub SaveAndCloseOrWindow()
-        If Me.ShortNameText.Text = "" Then
-            MessageBox.Show("Name must not be blank.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
-            Me.ShowDialog()
-        ElseIf Me.FullNameText.Text = "" Then
-            MessageBox.Show("Full name must not be blank.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
-            Me.ShowDialog()
-        ElseIf Me.PathText.Text = "" Then
-            MessageBox.Show("Path must not be blank.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
-            Me.ShowDialog()
-        ElseIf Not Me.ShortNameText.Text = RemoteApp.Name And DoesAppExist(Me.ShortNameText.Text) Then
-            MessageBox.Show("A RemoteApp with the same name already exists.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
-            Me.ShowDialog()
-        ElseIf Me.Text = "New RemoteApp" And DoesAppExist(Me.ShortNameText.Text) Then
-            MessageBox.Show("A RemoteApp with the same name already exists.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
-            Me.ShowDialog()
-        Else
-            SaveRemoteApp(Me.ShortNameText.Text.Trim, Me.FullNameText.Text, Me.PathText.Text, Me.PathText.Text, Me.CommandLineText.Text, Me.CommandLineOptionCombo.SelectedIndex, Me.IconPathText.Text, Val(IconIndexText.Text), Me.TSWAbox.SelectedIndex)
-            Me.Close()
-        End If
+        If Not SaveAndClose() Then Me.ShowDialog()
     End Sub
 
-    Private Sub SaveAndClose()
+    Private Function SaveAndClose() As Boolean
+        Dim errorMessage As String
         If Me.ShortNameText.Text = "" Then
-            MessageBox.Show("Name must not be blank.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
+            errorMessage = Localization.T("RemoteAppEditWindow.NameRequired", "Name must not be blank.")
         ElseIf Me.FullNameText.Text = "" Then
-            MessageBox.Show("Full name must not be blank.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
+            errorMessage = Localization.T("RemoteAppEditWindow.FullNameRequired", "Full name must not be blank.")
         ElseIf Me.PathText.Text = "" Then
-            MessageBox.Show("Path must not be blank.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
-        ElseIf Not Me.ShortNameText.Text = RemoteApp.Name And DoesAppExist(Me.ShortNameText.Text) Then
-            MessageBox.Show("A RemoteApp with the same name already exists.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
-        ElseIf Me.Text = "New RemoteApp" And DoesAppExist(Me.ShortNameText.Text) Then
-            MessageBox.Show("A RemoteApp with the same name already exists.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Stop)
+            errorMessage = Localization.T("RemoteAppEditWindow.PathRequired", "Path must not be blank.")
+        ElseIf (IsCreating OrElse Me.ShortNameText.Text <> RemoteApp.Name) AndAlso DoesAppExist(Me.ShortNameText.Text) Then
+            errorMessage = Localization.T("RemoteAppEditWindow.DuplicateName", "A RemoteApp with the same name already exists.")
         Else
             SaveRemoteApp(Me.ShortNameText.Text.Trim, Me.FullNameText.Text, Me.PathText.Text, Me.PathText.Text, Me.CommandLineText.Text, Me.CommandLineOptionCombo.SelectedIndex, Me.IconPathText.Text, Val(IconIndexText.Text), Me.TSWAbox.SelectedIndex)
             Me.Close()
+            Return True
         End If
-    End Sub
+
+        MessageBox.Show(errorMessage, Localization.T("Common.Error", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Stop)
+        Return False
+    End Function
 
     Private Sub IconIndexText_TextChanged(sender As Object, e As EventArgs) Handles IconIndexText.TextChanged
         ValidateInteger(IconIndexText)

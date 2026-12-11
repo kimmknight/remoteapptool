@@ -33,15 +33,15 @@
 
         If Not My.Computer.FileSystem.FileExists(cmdRdpPath) Then LogText("Error: Unable to find RDP file: " & cmdRdpPath, True)
 
-        If Not cmdSwitches.ToUpper.Contains("D") Then
-            If Not cmdSwitches.ToUpper.Contains("S") Then
+        If Not cmdSwitches.ToUpperInvariant().Contains("D") Then
+            If Not cmdSwitches.ToUpperInvariant().Contains("S") Then
                 cmdSwitches += "DS"
             End If
         End If
 
-        If cmdSwitches.ToUpper.Contains("~") Then LogText("Command line options: " & cmdSwitches.ToUpper)
+        If cmdSwitches.ToUpperInvariant().Contains("~") Then LogText("Command line options: " & cmdSwitches.ToUpperInvariant())
 
-        RDP2MSI(cmdRdpPath, cmdSwitches.ToUpper)
+        RDP2MSI(cmdRdpPath, cmdSwitches.ToUpperInvariant())
 
         'Console.Write("Press any key to continue...")
         'Console.ReadKey()
@@ -58,7 +58,7 @@
     Public Sub RDP2MSI(rdpFilePath As String, Optional CmdParameters As String = "", Optional ShortcutTag As String = "", Optional AppPublisher As String = "", Optional FlatFileTypes As String = "", Optional PerUser As Boolean = False)
 
         If Not My.Computer.FileSystem.FileExists(rdpFilePath) Then LogText("Error: Unable to find RDP file: " & rdpFilePath, True)
-        If Not rdpFilePath.ToLower.EndsWith(".rdp") Then LogText("Error: Input file must be an RDP file.", True)
+        If Not rdpFilePath.ToLowerInvariant().EndsWith(".rdp") Then LogText("Error: Input file must be an RDP file.", True)
         If ReadRDPProperty(rdpFilePath, "remoteapplicationname") = "" Then LogText("Error: RDP file does not contain valid data.", True)
 
         Dim rdpParentFolder = My.Computer.FileSystem.GetParentPath(rdpFilePath)
@@ -71,7 +71,7 @@
         LogText("App short name: " & RemoteAppShortName)
 
         Dim UpgradeCode
-        If CmdParameters.ToUpper.Contains("A") Then
+        If CmdParameters.ToUpperInvariant().Contains("A") Then
             UpgradeCode = GenerateGUIDfromString(RemoteAppShortName)
         Else
             Dim Rnd = New Random()
@@ -90,7 +90,7 @@
         End If
 
         'Dim shortcutTag = ReadIni(My.Application.Info.DirectoryPath & "\rdp2msi.ini", "Settings", "ShortcutTag", "remote")
-        If CmdParameters.ToUpper.Contains("T") Then ShortcutTag = ""
+        If CmdParameters.ToUpperInvariant().Contains("T") Then ShortcutTag = ""
 
         'Dim appPublisher = ReadIni(My.Application.Info.DirectoryPath & "\rdp2msi.ini", "Settings", "AppPublisher", "")
         Dim rdpFileName = My.Computer.FileSystem.GetFileInfo(rdpFilePath).Name
@@ -261,9 +261,9 @@
         wxsString += "            </Directory>" & vbCrLf
         wxsString += "		</Directory>" & vbCrLf
 
-        If ShortcutLocations.ToUpper.Contains("S") Then
+        If ShortcutLocations.ToUpperInvariant().Contains("S") Then
             wxsString += "         <Directory Id=""ProgramMenuFolder"">" & vbCrLf
-            If Not ShortcutLocations.ToUpper.Contains("N") Then wxsString += "            <Directory Id=""ProgramMenuSubfolder"" Name=""$(var.ProductName)$(var.ProductRemoteTag)"">" & vbCrLf
+            If Not ShortcutLocations.ToUpperInvariant().Contains("N") Then wxsString += "            <Directory Id=""ProgramMenuSubfolder"" Name=""$(var.ProductName)$(var.ProductRemoteTag)"">" & vbCrLf
             wxsString += "               <Component Id=""ApplicationStartShortcuts"" Guid=""$(var.AppStartShortcutsGuid)"">" & vbCrLf
             wxsString += "                  <Shortcut Id=""rdpStartShortcut1"" Name=""$(var.ProductName)$(var.ProductRemoteTag)"" Description=""$(var.ProductName)$(var.ProductRemoteTag)"" " & vbCrLf
             wxsString += "                            Target=""[INSTALLDIR]$(var.ProductFileName).rdp"" WorkingDirectory=""INSTALLDIR"""
@@ -280,11 +280,11 @@
             wxsString += "                            Name=""installed"" Type=""integer"" Value=""1"" KeyPath=""yes""/>" & vbCrLf
             wxsString += "                  <RemoveFolder Id=""ProgramMenuSubfolder"" On=""uninstall""/>" & vbCrLf
             wxsString += "               </Component>" & vbCrLf
-            If Not ShortcutLocations.ToUpper.Contains("N") Then wxsString += "            </Directory>" & vbCrLf
+            If Not ShortcutLocations.ToUpperInvariant().Contains("N") Then wxsString += "            </Directory>" & vbCrLf
             wxsString += "         </Directory>" & vbCrLf
         End If
 
-        If ShortcutLocations.ToUpper.Contains("D") Then
+        If ShortcutLocations.ToUpperInvariant().Contains("D") Then
             wxsString += "	     <Directory Id=""DesktopFolder"">" & vbCrLf
             wxsString += "		   <Component Id=""ApplicationDesktopShortcuts"" Guid=""$(var.AppDeskShortcutsGuid)"">" & vbCrLf
             wxsString += "			  <Shortcut Id=""rdpDesktopShortcut1"" Name=""$(var.ProductName)$(var.ProductRemoteTag)"" Description=""$(var.ProductName)$(var.ProductRemoteTag)"" " & vbCrLf
@@ -312,8 +312,8 @@
         wxsString += " "
         wxsString += "      <Feature Id=""DefaultFeature"" Level=""1"">" & vbCrLf
         wxsString += "         <ComponentRef Id=""ApplicationFiles""/>" & vbCrLf
-        If ShortcutLocations.ToUpper.Contains("S") Then wxsString += "         <ComponentRef Id=""ApplicationStartShortcuts""/>" & vbCrLf
-        If ShortcutLocations.ToUpper.Contains("D") Then wxsString += "		 <ComponentRef Id=""ApplicationDesktopShortcuts""/>" & vbCrLf
+        If ShortcutLocations.ToUpperInvariant().Contains("S") Then wxsString += "         <ComponentRef Id=""ApplicationStartShortcuts""/>" & vbCrLf
+        If ShortcutLocations.ToUpperInvariant().Contains("D") Then wxsString += "		 <ComponentRef Id=""ApplicationDesktopShortcuts""/>" & vbCrLf
         wxsString += "      </Feature>" & vbCrLf
         If HasIcon Then
             wxsString += "<Icon Id=""rdpARPIcon.rdp"" SourceFile=""$(var.ProductFileName).ico"" />" & vbCrLf
