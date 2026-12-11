@@ -109,6 +109,7 @@ Module IconModule
 
                 Try
                     sIcon.Save(IcoDestPath)
+                    FixBitmapIcoHeights(IcoDestPath)
                     success = True
                 Catch Ex As Exception
 
@@ -118,6 +119,52 @@ Module IconModule
 
         Return success
     End Function
+
+    ' Fixes Issue #167: IconLib writes BITMAPINFOHEADER.biHeight (2x icon height for XOR+AND masks)
+    ' directly into ICONDIRENTRY.bHeight for DIB/BMP icon frames instead of biHeight / 2.
+    Private Sub FixBitmapIcoHeights(icoPath As String)
+        Try
+            Dim bytes As Byte() = File.ReadAllBytes(icoPath)
+            If bytes.Length < 6 Then Return
+            Dim idType As UShort = BitConverter.ToUInt16(bytes, 2)
+            Dim count As UShort = BitConverter.ToUInt16(bytes, 4)
+            If idType <> 1US OrElse count = 0US Then Return
+
+            Dim modified As Boolean = False
+            For i As Integer = 0 To CInt(count) - 1
+                Dim entryOff As Integer = 6 + i * 16
+                If entryOff + 16 > bytes.Length Then Exit For
+
+                Dim bHeight As Byte = bytes(entryOff + 1)
+                Dim bytesInRes As UInteger = BitConverter.ToUInt32(bytes, entryOff + 8)
+                Dim imageOff As UInteger = BitConverter.ToUInt32(bytes, entryOff + 12)
+                If bytesInRes < 40UI OrElse CLng(imageOff) + 40L > bytes.Length Then Continue For
+
+                Dim off As Integer = CInt(imageOff)
+                ' Skip PNG-encoded icon frames (\x89PNG)
+                If bytes(off) = &H89 AndAlso bytes(off + 1) = &H50 AndAlso bytes(off + 2) = &H4E AndAlso bytes(off + 3) = &H47 Then
+                    Continue For
+                End If
+
+                Dim biSize As UInteger = BitConverter.ToUInt32(bytes, off)
+                If biSize <> 40UI Then Continue For
+
+                Dim biHeight As Integer = Math.Abs(BitConverter.ToInt32(bytes, off + 8))
+                If biHeight >= 2 AndAlso (biHeight Mod 2 = 0) Then
+                    Dim actualHeight As Integer = biHeight \ 2
+                    Dim expectedByte As Byte = If(actualHeight >= 256, CByte(0), CByte(actualHeight))
+                    Dim doubledByte As Byte = If(biHeight >= 256, CByte(0), CByte(biHeight))
+                    If bHeight = doubledByte AndAlso bHeight <> expectedByte Then
+                        bytes(entryOff + 1) = expectedByte
+                        modified = True
+                    End If
+                End If
+            Next
+
+            If modified Then File.WriteAllBytes(icoPath, bytes)
+        Catch
+        End Try
+    End Sub
 
     Public Function ReturnIcon(ByVal Path As String, ByVal Index As Integer, Optional ByVal small As Boolean = False) As Icon
         Dim result = TryExtractIcon(Path, Index, small)
