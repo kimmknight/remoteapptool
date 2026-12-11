@@ -32,6 +32,7 @@ Public Module Localization
     End Sub
 
     Public Sub Apply(form As Form)
+        DpiHelper.ConfigureDpiScaling(form)
         Dim formKey As String = form.Name
         form.Text = T(formKey & ".Title", form.Text)
 

@@ -55,7 +55,7 @@
   <data name="RemoteAppEditWindow.Title" xml:space="preserve"><value>编辑 RemoteApp</value></data>
   <data name="RemoteAppEditWindow.PropertiesTitle" xml:space="preserve"><value>{0} 的属性</value></data>
   <data name="RemoteAppEditWindow.NewTitle" xml:space="preserve"><value>新建 RemoteApp</value></data>
-  <data name="RemoteAppEditWindow.Label10" xml:space="preserve"><value>在 TS Web 访问中显示：</value></data>
+  <data name="RemoteAppEditWindow.Label10" xml:space="preserve"><value>TSWeb 访问：</value></data>
   <data name="RemoteAppEditWindow.Label8" xml:space="preserve"><value>命令行选项：</value></data>
   <data name="RemoteAppEditWindow.Label6" xml:space="preserve"><value>命令行参数：</value></data>
   <data name="RemoteAppEditWindow.CancelEditButton" xml:space="preserve"><value>取消</value></data>
@@ -234,6 +234,6 @@
   <data name="RDPOptionsWindow.SaveButton" xml:space="preserve"><value>关闭</value></data>
   <data name="RDPOptionsWindow.ResetButton" xml:space="preserve"><value>全部清除</value></data>
   <data name="RDPOptionsWindow.Label2" xml:space="preserve"><value>已选选项：</value></data>
-  <data name="RDPOptionsWindow.DefaultsButton" xml:space="preserve"><value>推荐默认值</value></data>
+  <data name="RDPOptionsWindow.DefaultsButton" xml:space="preserve"><value>恢复默认</value></data>
   <data name="RDPOptionsWindow.DefaultValue" xml:space="preserve"><value>默认值：{0}</value></data>
 </root>
