@@ -29,7 +29,7 @@
   <data name="RemoteAppMainWindow.AppList.Col.9" xml:space="preserve"><value>在 TS Web 访问中显示</value></data>
   <data name="RemoteAppMainWindow.NoAppsLabel" xml:space="preserve"><value>此计算机尚未托管任何 RemoteApp。&#xD;&#xA;单击 + 添加。</value></data>
   <data name="RemoteAppMainWindow.CreateClientConnection" xml:space="preserve"><value>创建客户端连接…</value></data>
-  <data name="RemoteAppMainWindow.FileToolStripMenuItem" xml:space="preserve"><value>文件</value></data>
+  <data name="RemoteAppMainWindow.FileToolStripMenuItem" xml:space="preserve"><value>文件(&amp;F)</value></data>
   <data name="RemoteAppMainWindow.NewRemoteAppadvancedToolStripMenuItem" xml:space="preserve"><value>新建 RemoteApp（高级）…</value></data>
   <data name="RemoteAppMainWindow.DuplicateToolStripMenuItem" xml:space="preserve"><value>复制 RemoteApp</value></data>
   <data name="RemoteAppMainWindow.ExitToolStripMenuItem" xml:space="preserve"><value>退出</value></data>

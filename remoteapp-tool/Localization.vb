@@ -28,11 +28,14 @@ Public Module Localization
         Dim culture As CultureInfo = If(String.IsNullOrEmpty(cultureName), StartupUICulture,
                                         CultureInfo.GetCultureInfo(cultureName))
         Thread.CurrentThread.CurrentUICulture = culture
-        CultureInfo.DefaultThreadCurrentUICulture = culture
+        ' Set DefaultThreadCurrentUICulture via reflection so the assembly stays strictly .NET 4.0 (WinXP+) compatible
+        Dim prop As PropertyInfo = GetType(CultureInfo).GetProperty("DefaultThreadCurrentUICulture", BindingFlags.Public Or BindingFlags.Static)
+        If prop IsNot Nothing AndAlso prop.CanWrite Then
+            prop.SetValue(Nothing, culture, Nothing)
+        End If
     End Sub
 
     Public Sub Apply(form As Form)
-        DpiHelper.ConfigureDpiScaling(form)
         Dim formKey As String = form.Name
         form.Text = T(formKey & ".Title", form.Text)
 
@@ -52,6 +55,8 @@ Public Module Localization
                 If menu IsNot Nothing Then ApplyItems(menu.Items, formKey)
             End If
         Next
+
+        DpiHelper.ConfigureDpiScaling(form)
     End Sub
 
     Private Function CreateToolTips(form As Form) As ToolTip

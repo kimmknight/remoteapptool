@@ -3,14 +3,87 @@ Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Reflection
 Imports System.Runtime.CompilerServices
+Imports System.Runtime.InteropServices
 Imports System.Windows.Forms
 
 Module DpiHelper
     Private ReadOnly ConfiguredForms As New ConditionalWeakTable(Of Form, Object)
 
+    ' SHGetStockIconInfo constants (Vista+; gracefully falls back on Windows XP)
+    Private Const SHGSI_ICON As UInteger = &H100UI
+    Private Const SHGSI_SMALLICON As UInteger = &H1UI
+    Private Const SHGSI_LARGEICON As UInteger = &H0UI
+
+    Private Const SIID_DOCASSOC As UInteger = 1UI
+    Private Const SIID_FOLDEROPEN As UInteger = 4UI
+    Private Const SIID_IMAGEFILES As UInteger = 72UI
+
+    <StructLayout(LayoutKind.Sequential, CharSet:=CharSet.Unicode)>
+    Private Structure SHSTOCKICONINFO
+        Public cbSize As UInteger
+        Public hIcon As IntPtr
+        Public iSysImageIndex As Integer
+        Public iIcon As Integer
+        <MarshalAs(UnmanagedType.ByValTStr, SizeConst:=260)>
+        Public szPath As String
+    End Structure
+
+    <DllImport("shell32.dll", CharSet:=CharSet.Unicode)>
+    Private Function SHGetStockIconInfo(siid As UInteger, uFlags As UInteger, ByRef psii As SHSTOCKICONINFO) As Integer
+    End Function
+
+    <DllImport("user32.dll", SetLastError:=True)>
+    Private Function DestroyIcon(hIcon As IntPtr) As Boolean
+    End Function
+
+    <DllImport("kernel32.dll", CharSet:=CharSet.Unicode, SetLastError:=True)>
+    Private Function GetModuleHandle(lpModuleName As String) As IntPtr
+    End Function
+
+    <DllImport("kernel32.dll", CharSet:=CharSet.Ansi, SetLastError:=True)>
+    Private Function GetProcAddress(hModule As IntPtr, procName As String) As IntPtr
+    End Function
+
+    <UnmanagedFunctionPointer(CallingConvention.Winapi)>
+    Private Delegate Function GetDpiForWindowDelegate(hwnd As IntPtr) As UInteger
+
+    Private ReadOnly GetDpiForWindowFn As GetDpiForWindowDelegate = LoadGetDpiForWindow()
+
+    Private Function LoadGetDpiForWindow() As GetDpiForWindowDelegate
+        Try
+            Dim hUser32 As IntPtr = GetModuleHandle("user32.dll")
+            If hUser32 <> IntPtr.Zero Then
+                Dim proc As IntPtr = GetProcAddress(hUser32, "GetDpiForWindow")
+                If proc <> IntPtr.Zero Then
+                    Return DirectCast(Marshal.GetDelegateForFunctionPointer(proc, GetType(GetDpiForWindowDelegate)), GetDpiForWindowDelegate)
+                End If
+            End If
+        Catch
+        End Try
+        Return Nothing
+    End Function
+
+    Public Function GetDpi(control As Control) As Integer
+        Try
+            If control IsNot Nothing AndAlso control.IsHandleCreated AndAlso GetDpiForWindowFn IsNot Nothing Then
+                Dim d As UInteger = GetDpiForWindowFn(control.Handle)
+                If d >= 96UI Then Return CInt(d)
+            End If
+        Catch
+        End Try
+        Try
+            If control IsNot Nothing Then
+                Using g As Graphics = control.CreateGraphics()
+                    If g.DpiX >= 96.0F Then Return CInt(Math.Round(g.DpiX))
+                End Using
+            End If
+        Catch
+        End Try
+        Return 96
+    End Function
+
     Public Function Scale(control As Control, valueAt96Dpi As Integer) As Integer
-        Dim dpi = control.DeviceDpi
-        If dpi <= 0 Then dpi = 96
+        Dim dpi As Integer = GetDpi(control)
         Return CInt(Math.Round(valueAt96Dpi * (dpi / 96.0F)))
     End Function
 
@@ -18,35 +91,74 @@ Module DpiHelper
         Return New Size(Scale(control, widthAt96Dpi), Scale(control, heightAt96Dpi))
     End Function
 
-    ' Idempotent per-form High-DPI and Windows 11 visual polish setup.
-    ' Safe to call from Form.Load or Localization.Apply; executes once per form instance.
+    Private Function TryGetStockBitmap(siid As UInteger, targetSize As Size) As Bitmap
+        Try
+            Dim info As New SHSTOCKICONINFO()
+            info.cbSize = CUInt(Marshal.SizeOf(GetType(SHSTOCKICONINFO)))
+            Dim sizeFlag As UInteger = If(targetSize.Width > 20, SHGSI_LARGEICON, SHGSI_SMALLICON)
+            Dim hr As Integer = SHGetStockIconInfo(siid, SHGSI_ICON Or sizeFlag, info)
+            If hr <> 0 OrElse info.hIcon = IntPtr.Zero Then Return Nothing
+            Try
+                Using ico As Icon = Icon.FromHandle(info.hIcon)
+                    Using srcBmp As Bitmap = ico.ToBitmap()
+                        Return ResizeBitmap(srcBmp, targetSize)
+                    End Using
+                End Using
+            Finally
+                DestroyIcon(info.hIcon)
+            End Try
+        Catch
+            ' Windows XP or restricted shell: fall back seamlessly to bundled icon
+            Return Nothing
+        End Try
+    End Function
+
+    Private Function ResizeBitmap(src As Image, targetSize As Size) As Bitmap
+        Dim bmp As New Bitmap(targetSize.Width, targetSize.Height, Imaging.PixelFormat.Format32bppArgb)
+        Using g As Graphics = Graphics.FromImage(bmp)
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic
+            g.SmoothingMode = SmoothingMode.HighQuality
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality
+            g.CompositingQuality = CompositingQuality.HighQuality
+            g.DrawImage(src, New Rectangle(0, 0, targetSize.Width, targetSize.Height))
+        End Using
+        Return bmp
+    End Function
+
+    ' Idempotent per-form High-DPI, native OS icons, modern dialog buttons, and spacious layout polish.
     Public Sub ConfigureDpiScaling(form As Form)
         Dim dummy As Object = Nothing
-        If ConfiguredForms.TryGetValue(form, dummy) Then Return
-        ConfiguredForms.Add(form, New Object())
+        Dim firstRun As Boolean = Not ConfiguredForms.TryGetValue(form, dummy)
+        If firstRun Then
+            ConfiguredForms.Add(form, New Object())
+            Dim dpi As Integer = GetDpi(form)
 
-        ' Prevent fixed 96-DPI MaximumSize height (e.g. RemoteAppEditWindow) from clamping at >100% DPI.
-        If form.DeviceDpi > 96 AndAlso form.MaximumSize <> Size.Empty Then
-            Dim maxW As Integer = If(form.MaximumSize.Width > 0, Math.Max(form.MaximumSize.Width, Scale(form, form.MaximumSize.Width)), 0)
-            Dim maxH As Integer = If(form.MaximumSize.Height > 0, Math.Max(form.MaximumSize.Height, Scale(form, form.MaximumSize.Height)), 0)
-            form.MaximumSize = New Size(maxW, maxH)
+            ' Relax 96-DPI MaximumSize before layout adjustments so forms never clip at >100% DPI.
+            If dpi > 96 AndAlso form.MaximumSize <> Size.Empty Then
+                Dim maxW As Integer = If(form.MaximumSize.Width > 0, Math.Max(form.MaximumSize.Width, Scale(form, form.MaximumSize.Width)), 0)
+                Dim maxH As Integer = If(form.MaximumSize.Height > 0, Math.Max(form.MaximumSize.Height, Scale(form, form.MaximumSize.Height)), 0)
+                form.MaximumSize = New Size(maxW, maxH)
+            End If
+
+            ScaleAndUpgradeImageLists(form)
+            ConfigureControls(form, form)
         End If
 
-        ScaleImageLists(form)
-        ConfigureControls(form, form)
+        FixLocalizedLayout(form, firstRun)
     End Sub
 
-    Private Sub ScaleImageLists(form As Form)
-        Dim dpi = form.DeviceDpi
-        If dpi <= 96 Then Return
-
+    Private Sub ScaleAndUpgradeImageLists(form As Form)
+        Dim dpi As Integer = GetDpi(form)
         Dim scaledLists As New HashSet(Of ImageList)
+
         For Each field As FieldInfo In form.GetType().GetFields(BindingFlags.Instance Or BindingFlags.Public Or BindingFlags.NonPublic)
             If GetType(ImageList).IsAssignableFrom(field.FieldType) Then
+                ' Keep dynamic app-icon SmallIcons untouched so ListView item icon indices remain stable.
+                If String.Equals(field.Name, "SmallIcons", StringComparison.OrdinalIgnoreCase) Then Continue For
                 Dim imgList = TryCast(field.GetValue(form), ImageList)
                 If imgList IsNot Nothing AndAlso Not scaledLists.Contains(imgList) Then
                     scaledLists.Add(imgList)
-                    RescaleImageList(form, imgList)
+                    UpgradeImageList(form, imgList, dpi)
                 End If
             End If
         Next
@@ -56,26 +168,25 @@ Module DpiHelper
         End If
     End Sub
 
-    Private Sub RescaleImageList(form As Form, imgList As ImageList)
+    Private Sub UpgradeImageList(form As Form, imgList As ImageList, dpi As Integer)
         Dim origSize As Size = imgList.ImageSize
         Dim targetSize As Size = ScaleSize(form, origSize.Width, origSize.Height)
-        If targetSize = origSize Then Return
 
-        ' Capture originals (bitmaps + keys) before changing ImageSize, which clears ImageList.Images.
         Dim snapshots As New List(Of Tuple(Of String, Bitmap))
+        Dim anyUpgraded As Boolean = (targetSize <> origSize)
+
         For i As Integer = 0 To imgList.Images.Count - 1
             Dim key As String = imgList.Images.Keys(i)
-            Dim src As Image = imgList.Images(i)
-            Dim scaled As New Bitmap(targetSize.Width, targetSize.Height, Imaging.PixelFormat.Format32bppArgb)
-            Using g As Graphics = Graphics.FromImage(scaled)
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic
-                g.SmoothingMode = SmoothingMode.HighQuality
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality
-                g.CompositingQuality = CompositingQuality.HighQuality
-                g.DrawImage(src, New Rectangle(0, 0, targetSize.Width, targetSize.Height))
-            End Using
-            snapshots.Add(Tuple.Create(key, scaled))
+            Dim stockBmp As Bitmap = TryMapLegacyKeyToStockIcon(key, targetSize)
+            If stockBmp IsNot Nothing Then
+                snapshots.Add(Tuple.Create(key, stockBmp))
+                anyUpgraded = True
+            Else
+                snapshots.Add(Tuple.Create(key, ResizeBitmap(imgList.Images(i), targetSize)))
+            End If
         Next
+
+        If Not anyUpgraded Then Return
 
         imgList.ColorDepth = ColorDepth.Depth32Bit
         imgList.ImageSize = targetSize
@@ -87,6 +198,20 @@ Module DpiHelper
             End If
         Next
     End Sub
+
+    Private Function TryMapLegacyKeyToStockIcon(key As String, targetSize As Size) As Bitmap
+        If String.IsNullOrEmpty(key) Then Return Nothing
+        Select Case key.ToLowerInvariant()
+            Case "folder_16x16.png"
+                Return TryGetStockBitmap(SIID_FOLDEROPEN, targetSize)
+            Case "pictures (1).ico", "pictures.ico"
+                Return TryGetStockBitmap(SIID_IMAGEFILES, targetSize)
+            Case "doc_file_document_manager_paper_phone.ico"
+                Return TryGetStockBitmap(SIID_DOCASSOC, targetSize)
+            Case Else
+                Return Nothing
+        End Select
+    End Function
 
     Private Sub RefreshImageListConsumers(parent As Control, scaledLists As HashSet(Of ImageList))
         For Each child As Control In parent.Controls
@@ -103,32 +228,40 @@ Module DpiHelper
                 btn.Invalidate()
             End If
 
-            Dim lv = TryCast(child, ListView)
-            If lv IsNot Nothing Then
-                If lv.LargeImageList IsNot Nothing AndAlso scaledLists.Contains(lv.LargeImageList) Then
-                    lv.LargeImageList = lv.LargeImageList
-                End If
-                If lv.SmallImageList IsNot Nothing AndAlso scaledLists.Contains(lv.SmallImageList) Then
-                    lv.SmallImageList = lv.SmallImageList
-                End If
-            End If
-
             RefreshImageListConsumers(child, scaledLists)
         Next
     End Sub
 
+    Private Function IsStandardDialogActionButton(btn As Button) As Boolean
+        If btn Is Nothing OrElse String.IsNullOrEmpty(btn.Name) Then Return False
+        Select Case btn.Name
+            Case "SaveButton", "CancelEditButton", "OKButton", "CloseButton"
+                Return True
+            Case Else
+                Return False
+        End Select
+    End Function
+
     Private Sub ConfigureControls(form As Form, parent As Control)
+        Dim dpi As Integer = GetDpi(form)
         For Each child As Control In parent.Controls
-            ' Use native Windows 10/11 themed button visuals instead of legacy flat WhiteSmoke boxes
             Dim btn = TryCast(child, Button)
-            If btn IsNot Nothing AndAlso btn.FlatStyle = FlatStyle.Standard AndAlso
-               Not btn.UseVisualStyleBackColor AndAlso btn.BackColor = Color.WhiteSmoke Then
-                btn.UseVisualStyleBackColor = True
+            If btn IsNot Nothing AndAlso btn.FlatStyle = FlatStyle.Standard Then
+                If Not btn.UseVisualStyleBackColor AndAlso btn.BackColor = Color.WhiteSmoke Then
+                    btn.UseVisualStyleBackColor = True
+                End If
+
+                ' Standard Windows dialog buttons (Save / Cancel / OK / Close) are clean text-only
+                If IsStandardDialogActionButton(btn) AndAlso Not String.IsNullOrEmpty(btn.Text) Then
+                    btn.ImageList = Nothing
+                    btn.Image = Nothing
+                    btn.TextAlign = ContentAlignment.MiddleCenter
+                End If
             End If
 
             ' Scale ListView TileSize when DPI > 96
             Dim lv = TryCast(child, ListView)
-            If lv IsNot Nothing AndAlso form.DeviceDpi > 96 AndAlso lv.TileSize <> Size.Empty Then
+            If lv IsNot Nothing AndAlso dpi > 96 AndAlso lv.TileSize <> Size.Empty Then
                 lv.TileSize = ScaleSize(lv, lv.TileSize.Width, lv.TileSize.Height)
             End If
 
@@ -139,20 +272,377 @@ Module DpiHelper
                     strip.AutoSize = True
                 End If
                 Dim logicalSize = strip.ImageScalingSize
-                Dim updateImageSize As EventHandler =
-                    Sub(sender, e)
-                        strip.ImageScalingSize = ScaleSize(strip, logicalSize.Width, logicalSize.Height)
-                    End Sub
-
-                If form.IsHandleCreated Then
-                    updateImageSize(form, EventArgs.Empty)
-                Else
-                    AddHandler form.Load, updateImageSize
-                End If
-                AddHandler strip.DpiChangedAfterParent, updateImageSize
+                strip.ImageScalingSize = ScaleSize(strip, logicalSize.Width, logicalSize.Height)
             End If
 
             ConfigureControls(form, child)
         Next
+    End Sub
+
+    ' Ensures localized labels, inputs, group boxes, buttons, and dialog bounds have comfortable breathing room.
+    Private Sub FixLocalizedLayout(form As Form, firstRun As Boolean)
+        Dim gap As Integer = Scale(form, 10)
+        Dim margin As Integer = Scale(form, 14)
+
+        form.SuspendLayout()
+        Try
+            ' 1. Expand multi-line fixed-width labels whose wrapped localized text exceeds Designer height
+            ExpandMultilineLabels(form, form)
+
+            ' 2. Align labels/checkboxes cleanly before their adjacent inputs without overlapping
+            AlignContainerControls(form, form, gap)
+
+            ' 3. Size push buttons cleanly and keep right edges inside their parent container
+            EnsureButtonFit(form, form, gap)
+
+            ' 4. Give GroupBox rows & bottom margins comfortable breathing room (only once per form)
+            If firstRun Then
+                RelaxStackedGroupBoxes(form)
+            End If
+
+            ' 5. Fit form ClientSize cleanly around content (neither clipped nor bloated with empty bottom space)
+            Dim hasFillChild As Boolean = False
+            Dim maxBottom As Integer = 0
+            Dim maxRight As Integer = 0
+            For Each child As Control In form.Controls
+                If Not child.Visible Then Continue For
+                If child.Dock = DockStyle.Fill OrElse
+                   ((child.Anchor And AnchorStyles.Top) <> 0 AndAlso (child.Anchor And AnchorStyles.Bottom) <> 0) Then
+                    hasFillChild = True
+                End If
+                If child.Bottom > maxBottom Then maxBottom = child.Bottom
+                If child.Right > maxRight Then maxRight = child.Right
+            Next
+
+            ' Also ensure same-row controls (e.g. CommandLineOptionCombo + TSWeb label) never collide horizontally
+            Dim minWideForRows As Integer = ComputeMinWidthForMultiControlRows(form, form, gap) + margin * 2
+            Dim desiredH As Integer = maxBottom + margin
+            Dim desiredW As Integer = Math.Max(Math.Max(form.ClientSize.Width, maxRight + margin), minWideForRows)
+
+            ' For non-resizable/fixed-height dialogs (no vertically stretching ListView), fit height snugly.
+            Dim targetH As Integer = If(hasFillChild, Math.Max(form.ClientSize.Height, desiredH), desiredH)
+            Dim targetW As Integer = desiredW
+
+            If targetH <> form.ClientSize.Height OrElse targetW <> form.ClientSize.Width Then
+                Dim savedAnchors As New Dictionary(Of Control, AnchorStyles)
+                For Each child As Control In form.Controls
+                    savedAnchors(child) = child.Anchor
+                    child.Anchor = child.Anchor And (Not AnchorStyles.Bottom)
+                Next
+
+                Dim chromeW As Integer = form.Width - form.ClientSize.Width
+                Dim chromeH As Integer = form.Height - form.ClientSize.Height
+                Dim neededWinW As Integer = targetW + chromeW
+                Dim neededWinH As Integer = targetH + chromeH
+
+                If form.MaximumSize.Width > 0 AndAlso form.MaximumSize.Width < neededWinW Then
+                    form.MaximumSize = New Size(neededWinW, form.MaximumSize.Height)
+                End If
+                If form.MaximumSize.Height > 0 Then
+                    form.MaximumSize = New Size(form.MaximumSize.Width, Math.Max(neededWinH, form.MaximumSize.Height))
+                End If
+
+                ' Temporarily clear MinimumSize when shrinking excess whitespace, then restore a safe MinimumSize
+                Dim prevMin As Size = form.MinimumSize
+                form.MinimumSize = Size.Empty
+                form.ClientSize = New Size(targetW, targetH)
+
+                If prevMin <> Size.Empty Then
+                    Dim minW As Integer = Math.Min(neededWinW, Math.Max(prevMin.Width, Scale(form, 400)))
+                    Dim minH As Integer = If(hasFillChild, Math.Max(Scale(form, 240), prevMin.Height), neededWinH)
+                    form.MinimumSize = New Size(minW, minH)
+                    If form.MaximumSize.Height > 0 AndAlso Not hasFillChild Then
+                        form.MaximumSize = New Size(form.MaximumSize.Width, neededWinH)
+                    End If
+                End If
+
+                For Each kv In savedAnchors
+                    kv.Key.Anchor = kv.Value
+                Next
+            End If
+        Finally
+            form.ResumeLayout(True)
+        End Try
+    End Sub
+
+    ' Ensures right-anchored controls on multi-control rows (e.g. CommandLineOptionCombo + Label10 + TSWAbox) never collide.
+    Private Function ComputeMinWidthForMultiControlRows(form As Form, container As Control, gap As Integer) As Integer
+        Dim minNeeded As Integer = 0
+        Dim tolY As Integer = Scale(form, 12)
+        For Each child As Control In container.Controls
+            If Not child.Visible Then Continue For
+            Dim isRightOnly As Boolean = (child.Anchor And AnchorStyles.Right) <> 0 AndAlso (child.Anchor And AnchorStyles.Left) = 0
+            If isRightOnly Then
+                For Each other As Control In container.Controls
+                    If other Is child OrElse Not other.Visible Then Continue For
+                    Dim otherRightOnly As Boolean = (other.Anchor And AnchorStyles.Right) <> 0 AndAlso (other.Anchor And AnchorStyles.Left) = 0
+                    If otherRightOnly Then Continue For
+                    If Math.Abs((child.Top + child.Height \ 2) - (other.Top + other.Height \ 2)) <= tolY Then
+                        Dim overlap As Integer = (other.Right + gap * 2) - child.Left
+                        If overlap > 0 Then
+                            Dim reqFormW As Integer = form.ClientSize.Width + overlap
+                            If reqFormW > minNeeded Then minNeeded = reqFormW
+                        End If
+                    End If
+                Next
+            End If
+            If child.HasChildren AndAlso Not (TypeOf child Is ToolStrip) Then
+                Dim subMin As Integer = ComputeMinWidthForMultiControlRows(form, child, gap)
+                If subMin > minNeeded Then minNeeded = subMin
+            End If
+        Next
+        Return minNeeded
+    End Function
+
+    ' Adds comfortable vertical breathing room inside stacked GroupBoxes and shifts controls below them.
+    Private Sub RelaxStackedGroupBoxes(form As Form)
+        Dim groupBoxes As New List(Of GroupBox)
+        For Each child As Control In form.Controls
+            If TypeOf child Is GroupBox AndAlso child.Visible Then
+                groupBoxes.Add(DirectCast(child, GroupBox))
+            End If
+        Next
+        If groupBoxes.Count = 0 Then Return
+
+        groupBoxes.Sort(Function(a, b) a.Top.CompareTo(b.Top))
+        Dim rowExtra As Integer = Scale(form, 5)
+        Dim innerPadBottom As Integer = Scale(form, 12)
+        Dim innerPadRight As Integer = Scale(form, 10)
+        Dim groupGap As Integer = Scale(form, 12)
+
+        For Each gb As GroupBox In groupBoxes
+            ' Group children into horizontal rows by approximate Top coordinate
+            Dim children As New List(Of Control)
+            For Each c As Control In gb.Controls
+                If c.Visible Then children.Add(c)
+            Next
+            If children.Count = 0 Then Continue For
+
+            children.Sort(Function(a, b) a.Top.CompareTo(b.Top))
+            Dim rows As New List(Of List(Of Control))
+            Dim tolY As Integer = Scale(form, 12)
+            For Each c As Control In children
+                If rows.Count = 0 OrElse Math.Abs(c.Top - rows(rows.Count - 1)(0).Top) > tolY Then
+                    Dim r As New List(Of Control)
+                    r.Add(c)
+                    rows.Add(r)
+                Else
+                    rows(rows.Count - 1).Add(c)
+                End If
+            Next
+
+            ' Add extra breathing space between rows 1, 2, ...
+            For rowIdx As Integer = 1 To rows.Count - 1
+                Dim shiftY As Integer = rowIdx * rowExtra
+                For Each c As Control In rows(rowIdx)
+                    c.Top += shiftY
+                Next
+            Next
+
+            ' Clamp any overflowing child right edge inside GroupBox client area
+            Dim maxChildBottom As Integer = 0
+            For Each c As Control In children
+                If (c.Anchor And AnchorStyles.Left) <> 0 AndAlso (c.Anchor And AnchorStyles.Right) <> 0 Then
+                    Dim maxW As Integer = gb.ClientSize.Width - c.Left - innerPadRight
+                    If maxW > Scale(form, 40) AndAlso c.Width > maxW Then
+                        c.Width = maxW
+                    End If
+                End If
+                If c.Bottom > maxChildBottom Then maxChildBottom = c.Bottom
+            Next
+
+            Dim neededH As Integer = maxChildBottom + innerPadBottom
+            Dim deltaH As Integer = neededH - gb.Height
+            If deltaH > 0 Then
+                Dim oldBottom As Integer = gb.Bottom
+                gb.Height = neededH
+                ' Shift all sibling controls below this GroupBox down by deltaH
+                For Each sibling As Control In form.Controls
+                    If sibling IsNot gb AndAlso sibling.Top >= oldBottom - Scale(form, 4) Then
+                        sibling.Top += deltaH
+                    End If
+                Next
+            End If
+        Next
+
+        ' Ensure clean vertical gap between consecutive GroupBoxes and any bottom action buttons
+        For i As Integer = 1 To groupBoxes.Count - 1
+            Dim prevGb = groupBoxes(i - 1)
+            Dim currGb = groupBoxes(i)
+            Dim minTop As Integer = prevGb.Bottom + groupGap
+            If currGb.Top < minTop Then
+                Dim shift As Integer = minTop - currGb.Top
+                For Each sibling As Control In form.Controls
+                    If sibling.Top >= currGb.Top Then sibling.Top += shift
+                Next
+            End If
+        Next
+
+        Dim lastGb = groupBoxes(groupBoxes.Count - 1)
+        For Each sibling As Control In form.Controls
+            If TypeOf sibling Is Button AndAlso sibling.Top >= lastGb.Top Then
+                Dim minBtnTop As Integer = lastGb.Bottom + groupGap
+                If sibling.Top < minBtnTop Then
+                    sibling.Top = minBtnTop
+                End If
+            End If
+        Next
+    End Sub
+
+    Private Sub ExpandMultilineLabels(form As Form, container As Control)
+        For Each child As Control In container.Controls
+            Dim lbl = TryCast(child, Label)
+            If lbl IsNot Nothing AndAlso Not lbl.AutoSize AndAlso lbl.Width > Scale(form, 120) AndAlso Not String.IsNullOrEmpty(lbl.Text) Then
+                Dim measured As Size = TextRenderer.MeasureText(lbl.Text, lbl.Font, New Size(lbl.Width, Integer.MaxValue), TextFormatFlags.WordBreak)
+                Dim neededH As Integer = measured.Height + Scale(form, 4)
+                If neededH > lbl.Height Then
+                    lbl.Height = neededH
+                End If
+            End If
+            If child.HasChildren AndAlso Not (TypeOf child Is ToolStrip) Then
+                ExpandMultilineLabels(form, child)
+            End If
+        Next
+    End Sub
+
+    Private Sub AlignContainerControls(form As Form, container As Control, gap As Integer)
+        Dim prompts As New List(Of Control)
+        Dim inputs As New List(Of Control)
+        For Each c As Control In container.Controls
+            If TypeOf c Is Label Then
+                Dim lbl = DirectCast(c, Label)
+                If lbl.AutoSize Then prompts.Add(lbl)
+            ElseIf TypeOf c Is CheckBox Then
+                Dim chk = DirectCast(c, CheckBox)
+                If chk.AutoSize Then prompts.Add(chk)
+            ElseIf TypeOf c Is TextBox OrElse TypeOf c Is ComboBox OrElse TypeOf c Is NumericUpDown Then
+                inputs.Add(c)
+            End If
+        Next
+
+        Dim leftInputMaxRight As Integer = 0
+        Dim tolY As Integer = Scale(form, 12)
+        Dim hasCheckboxRowInputs As Boolean = False
+        Dim checkboxRowMaxRight As Integer = 0
+        Dim checkboxRowInputs As New List(Of Control)
+
+        For Each pr As Control In prompts
+            Dim isRightAnchored As Boolean = (pr.Anchor And AnchorStyles.Right) <> 0 AndAlso (pr.Anchor And AnchorStyles.Left) = 0
+            For Each inp As Control In inputs
+                Dim sameRow As Boolean = Math.Abs((pr.Top + pr.Height \ 2) - (inp.Top + inp.Height \ 2)) <= tolY
+                If Not sameRow Then Continue For
+
+                If isRightAnchored Then
+                    If pr.Left < inp.Left AndAlso pr.Right + gap > inp.Left Then
+                        Dim newLeft As Integer = inp.Left - pr.Width - gap
+                        If newLeft >= gap Then pr.Left = newLeft
+                    End If
+                ElseIf TypeOf pr Is CheckBox Then
+                    If pr.Left < inp.Left AndAlso (inp.Left - pr.Left) < Scale(form, 260) Then
+                        hasCheckboxRowInputs = True
+                        If Not checkboxRowInputs.Contains(inp) Then checkboxRowInputs.Add(inp)
+                        Dim req As Integer = Math.Max(inp.Left, pr.Right + gap)
+                        If req > checkboxRowMaxRight Then checkboxRowMaxRight = req
+                    End If
+                Else
+                    If pr.Left < inp.Left AndAlso (inp.Left - pr.Left) < Scale(form, 220) Then
+                        If pr.Right + gap > inp.Left Then
+                            If pr.Right + gap > leftInputMaxRight Then leftInputMaxRight = pr.Right + gap
+                        End If
+                    End If
+                End If
+            Next
+        Next
+
+        If leftInputMaxRight > 0 Then
+            For Each inp As Control In inputs
+                Dim isRightOnly As Boolean = (inp.Anchor And AnchorStyles.Right) <> 0 AndAlso (inp.Anchor And AnchorStyles.Left) = 0
+                If isRightOnly Then Continue For
+                If inp.Left < leftInputMaxRight AndAlso inp.Left > Scale(form, 20) Then
+                    Dim delta As Integer = leftInputMaxRight - inp.Left
+                    inp.Left = leftInputMaxRight
+                    If (inp.Anchor And AnchorStyles.Right) <> 0 AndAlso inp.Width - delta >= Scale(form, 50) Then
+                        inp.Width -= delta
+                    End If
+                End If
+            Next
+        End If
+
+        If hasCheckboxRowInputs AndAlso checkboxRowInputs.Count >= 2 Then
+            For Each inp As Control In checkboxRowInputs
+                If inp.Left < checkboxRowMaxRight Then
+                    Dim delta As Integer = checkboxRowMaxRight - inp.Left
+                    inp.Left = checkboxRowMaxRight
+                    For Each pr As Control In prompts
+                        If TypeOf pr Is Label AndAlso pr.Left > inp.Left - delta AndAlso
+                           Math.Abs((pr.Top + pr.Height \ 2) - (inp.Top + inp.Height \ 2)) <= tolY Then
+                            pr.Left += delta
+                        End If
+                    Next
+                End If
+            Next
+        End If
+
+        For Each child As Control In container.Controls
+            If child.HasChildren AndAlso Not (TypeOf child Is ToolStrip) Then
+                AlignContainerControls(form, child, gap)
+            End If
+        Next
+    End Sub
+
+    Private Sub EnsureButtonFit(form As Form, container As Control, gap As Integer)
+        Dim buttons As New List(Of Button)
+        Dim stdBtnMinW As Integer = Scale(form, 80)
+        Dim stdBtnMinH As Integer = Scale(form, 29)
+        Dim innerPadRight As Integer = Scale(form, 10)
+
+        For Each c As Control In container.Controls
+            If TypeOf c Is Button Then
+                Dim btn = DirectCast(c, Button)
+                If Not String.IsNullOrEmpty(btn.Text) AndAlso btn.FlatStyle = FlatStyle.Standard Then
+                    Dim pref As Size = btn.GetPreferredSize(Size.Empty)
+                    Dim minW As Integer = pref.Width + Scale(form, 12)
+                    Dim minH As Integer = Math.Max(btn.Height, pref.Height + Scale(form, 4))
+                    If IsStandardDialogActionButton(btn) Then
+                        minW = Math.Max(minW, stdBtnMinW)
+                        minH = Math.Max(minH, stdBtnMinH)
+                    End If
+
+                    Dim oldRight As Integer = btn.Right
+                    If btn.Width < minW Then
+                        btn.Width = minW
+                        If (btn.Anchor And AnchorStyles.Right) <> 0 AndAlso (btn.Anchor And AnchorStyles.Left) = 0 Then
+                            btn.Left = Math.Max(gap, oldRight - btn.Width)
+                        End If
+                    End If
+                    If btn.Height < minH Then btn.Height = minH
+
+                    ' Clamp inside parent container right edge
+                    If TypeOf container Is GroupBox AndAlso (btn.Anchor And AnchorStyles.Left) <> 0 AndAlso (btn.Anchor And AnchorStyles.Right) <> 0 Then
+                        Dim maxW As Integer = container.ClientSize.Width - btn.Left - innerPadRight
+                        If maxW > Scale(form, 40) AndAlso btn.Width > maxW Then btn.Width = maxW
+                    End If
+
+                    buttons.Add(btn)
+                End If
+            End If
+            If c.HasChildren AndAlso Not (TypeOf c Is ToolStrip) Then
+                EnsureButtonFit(form, c, gap)
+            End If
+        Next
+
+        If buttons.Count >= 2 Then
+            Dim tolY As Integer = Scale(form, 10)
+            buttons.Sort(Function(a, b) b.Right.CompareTo(a.Right))
+            For i As Integer = 1 To buttons.Count - 1
+                Dim rightBtn = buttons(i - 1)
+                Dim leftBtn = buttons(i)
+                If Math.Abs(rightBtn.Top - leftBtn.Top) <= tolY Then
+                    If leftBtn.Right + gap > rightBtn.Left Then
+                        leftBtn.Left = Math.Max(gap, rightBtn.Left - leftBtn.Width - gap)
+                    End If
+                End If
+            Next
+        End If
     End Sub
 End Module

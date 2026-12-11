@@ -8,9 +8,9 @@ Public Class RemoteAppEditWindow
     Public Function EditRemoteApp(SelectedRemoteApp As RemoteApp) As RemoteApp
         IsCreating = False
         RemoteApp = SelectedRemoteApp
+        Me.Size = Me.MinimumSize
         ApplyLanguage()
         Me.Text = Localization.TF("RemoteAppEditWindow.PropertiesTitle", "Properties of {0}", RemoteApp.Name)
-        Me.Size = Me.MinimumSize
         Me.LoadValues()
         Dim dlgResult = Me.ShowDialog()
         Me.Dispose()
@@ -19,9 +19,9 @@ Public Class RemoteAppEditWindow
 
     Public Function CreateRemoteApp(Optional Advanced As Boolean = False) As RemoteApp
         IsCreating = True
+        Me.Size = Me.MinimumSize
         ApplyLanguage()
         Me.Text = Localization.T("RemoteAppEditWindow.NewTitle", "New RemoteApp")
-        Me.Size = Me.MinimumSize
         Me.CommandLineOptionCombo.SelectedIndex = 1
         Me.TSWAbox.SelectedIndex = 0
         Me.FTAButton.Enabled = False
