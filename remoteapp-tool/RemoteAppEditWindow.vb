@@ -122,7 +122,7 @@ Public Class RemoteAppEditWindow
             Me.PathText.Text = FilePath
             RemoteApp.Path = FilePath
             If Me.IconPathText.Text = "" Then RemoteApp.IconPath = FilePath
-            If FilePath.ToLower.EndsWith(".exe") Then
+            If FilePath.ToLowerInvariant().EndsWith(".exe") Then
                 Dim title = GetEXETitle(FilePath)
                 If Me.ShortNameText.Text = "" Then RemoteApp.Name = FixShortAppName(title)
                 If Me.FullNameText.Text = "" Then RemoteApp.FullName = title

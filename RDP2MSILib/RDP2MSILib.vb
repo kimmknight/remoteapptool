@@ -191,7 +191,7 @@ Public Class RDP
         If Not My.Computer.FileSystem.FileExists(rdpFilePath) Then Exit Sub
 
         'Check that RDP file is an RDP file
-        If Not rdpFilePath.ToLower.EndsWith(".rdp") Then Exit Sub
+        If Not rdpFilePath.ToLowerInvariant().EndsWith(".rdp") Then Exit Sub
 
         'Read RDP file into variable
         rdpFileContents = My.Computer.FileSystem.ReadAllText(rdpFilePath)
