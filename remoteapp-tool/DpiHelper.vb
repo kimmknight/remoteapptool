@@ -8,6 +8,7 @@ Imports System.Windows.Forms
 
 Module DpiHelper
     Private ReadOnly ConfiguredForms As New ConditionalWeakTable(Of Form, Object)
+    Private ReadOnly PendingLoadForms As New ConditionalWeakTable(Of Form, Object)
 
     ' SHGetStockIconInfo constants (Vista+; gracefully falls back on Windows XP)
     Private Const SHGSI_ICON As UInteger = &H100UI
@@ -126,7 +127,29 @@ Module DpiHelper
     End Function
 
     ' Idempotent per-form High-DPI, native OS icons, modern dialog buttons, and spacious layout polish.
+    ' Defers automatically to Form.Load when called before Show()/ShowDialog() so handle & monitor DPI are live.
     Public Sub ConfigureDpiScaling(form As Form)
+        If Not form.IsHandleCreated Then
+            Dim pending As Object = Nothing
+            If Not PendingLoadForms.TryGetValue(form, pending) Then
+                PendingLoadForms.Add(form, New Object())
+                AddHandler form.Load,
+                    Sub(sender, e)
+                        ApplyDpiAndLayoutNow(form)
+                    End Sub
+            End If
+            Return
+        End If
+
+        ApplyDpiAndLayoutNow(form)
+    End Sub
+
+    Private Function IsLocallyVisible(form As Form, ctrl As Control) As Boolean
+        If form.Visible Then Return ctrl.Visible
+        Return True
+    End Function
+
+    Private Sub ApplyDpiAndLayoutNow(form As Form)
         Dim dummy As Object = Nothing
         Dim firstRun As Boolean = Not ConfiguredForms.TryGetValue(form, dummy)
         If firstRun Then
@@ -265,14 +288,17 @@ Module DpiHelper
                 lv.TileSize = ScaleSize(lv, lv.TileSize.Width, lv.TileSize.Height)
             End If
 
-            ' Scale ToolStrip / MenuStrip icons and prevent fixed-height MenuStrip clipping
+            ' Scale ToolStrip / MenuStrip cleanly and use native Windows system renderer
             Dim strip = TryCast(child, ToolStrip)
             If strip IsNot Nothing Then
-                If TypeOf strip Is MenuStrip AndAlso Not strip.AutoSize Then
-                    strip.AutoSize = True
+                strip.RenderMode = ToolStripRenderMode.System
+                If TypeOf strip Is MenuStrip Then
+                    If Not strip.AutoSize Then strip.AutoSize = True
+                    strip.ImageScalingSize = ScaleSize(strip, 16, 16)
+                Else
+                    Dim logicalSize = strip.ImageScalingSize
+                    strip.ImageScalingSize = ScaleSize(strip, logicalSize.Width, logicalSize.Height)
                 End If
-                Dim logicalSize = strip.ImageScalingSize
-                strip.ImageScalingSize = ScaleSize(strip, logicalSize.Width, logicalSize.Height)
             End If
 
             ConfigureControls(form, child)
@@ -305,7 +331,7 @@ Module DpiHelper
             Dim maxBottom As Integer = 0
             Dim maxRight As Integer = 0
             For Each child As Control In form.Controls
-                If Not child.Visible Then Continue For
+                If Not IsLocallyVisible(form, child) Then Continue For
                 If child.Dock = DockStyle.Fill OrElse
                    ((child.Anchor And AnchorStyles.Top) <> 0 AndAlso (child.Anchor And AnchorStyles.Bottom) <> 0) Then
                     hasFillChild = True
@@ -313,6 +339,9 @@ Module DpiHelper
                 If child.Bottom > maxBottom Then maxBottom = child.Bottom
                 If child.Right > maxRight Then maxRight = child.Right
             Next
+
+            ' Safety guard: never collapse a form if child controls were not yet realized/visible
+            If maxBottom <= Scale(form, 40) OrElse maxRight <= Scale(form, 40) Then Return
 
             ' Also ensure same-row controls (e.g. CommandLineOptionCombo + TSWeb label) never collide horizontally
             Dim minWideForRows As Integer = ComputeMinWidthForMultiControlRows(form, form, gap) + margin * 2
@@ -370,11 +399,11 @@ Module DpiHelper
         Dim minNeeded As Integer = 0
         Dim tolY As Integer = Scale(form, 12)
         For Each child As Control In container.Controls
-            If Not child.Visible Then Continue For
+            If Not IsLocallyVisible(form, child) Then Continue For
             Dim isRightOnly As Boolean = (child.Anchor And AnchorStyles.Right) <> 0 AndAlso (child.Anchor And AnchorStyles.Left) = 0
             If isRightOnly Then
                 For Each other As Control In container.Controls
-                    If other Is child OrElse Not other.Visible Then Continue For
+                    If other Is child OrElse Not IsLocallyVisible(form, other) Then Continue For
                     Dim otherRightOnly As Boolean = (other.Anchor And AnchorStyles.Right) <> 0 AndAlso (other.Anchor And AnchorStyles.Left) = 0
                     If otherRightOnly Then Continue For
                     If Math.Abs((child.Top + child.Height \ 2) - (other.Top + other.Height \ 2)) <= tolY Then
@@ -398,7 +427,7 @@ Module DpiHelper
     Private Sub RelaxStackedGroupBoxes(form As Form)
         Dim groupBoxes As New List(Of GroupBox)
         For Each child As Control In form.Controls
-            If TypeOf child Is GroupBox AndAlso child.Visible Then
+            If TypeOf child Is GroupBox AndAlso IsLocallyVisible(form, child) Then
                 groupBoxes.Add(DirectCast(child, GroupBox))
             End If
         Next
@@ -414,7 +443,7 @@ Module DpiHelper
             ' Group children into horizontal rows by approximate Top coordinate
             Dim children As New List(Of Control)
             For Each c As Control In gb.Controls
-                If c.Visible Then children.Add(c)
+                If IsLocallyVisible(form, c) Then children.Add(c)
             Next
             If children.Count = 0 Then Continue For
 
