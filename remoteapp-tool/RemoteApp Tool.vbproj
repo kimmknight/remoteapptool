@@ -11,7 +11,7 @@
     <AssemblyName>RemoteApp Tool</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <TargetFrameworkProfile />
     <IsWebBootstrapper>false</IsWebBootstrapper>
     <SignAssembly>False</SignAssembly>
@@ -37,6 +37,7 @@
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
     <DebugSymbols>true</DebugSymbols>
     <DebugType>Full</DebugType>
     <DefineDebug>true</DefineDebug>
@@ -47,6 +48,7 @@
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
     <DebugType>pdbonly</DebugType>
     <DefineDebug>false</DefineDebug>
     <DefineTrace>true</DefineTrace>
@@ -126,6 +128,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ApplicationEvents.vb" />
+    <Compile Include="DpiHelper.vb" />
+    <Compile Include="Localization.vb" />
     <Compile Include="RDPOptionsWindow.Designer.vb">
       <DependentUpon>RDPOptionsWindow.vb</DependentUpon>
     </Compile>
@@ -196,6 +200,8 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Strings.resx" />
+    <EmbeddedResource Include="Strings.zh-CN.resx" />
     <EmbeddedResource Include="RDPOptionsWindow.resx">
       <DependentUpon>RDPOptionsWindow.vb</DependentUpon>
     </EmbeddedResource>
