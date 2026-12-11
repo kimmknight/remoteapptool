@@ -282,6 +282,16 @@ Module DpiHelper
                 End If
             End If
 
+            ' Prevent fixed-width CheckBoxes with icons/text (e.g. EditAfterSave, CreateRAWebIcon) from wrapping and clipping vertically
+            Dim chk = TryCast(child, CheckBox)
+            If chk IsNot Nothing AndAlso Not chk.AutoSize AndAlso Not String.IsNullOrEmpty(chk.Text) Then
+                Dim pref As Size = chk.GetPreferredSize(Size.Empty)
+                Dim needW As Integer = pref.Width + Scale(form, 8)
+                Dim needH As Integer = pref.Height + Scale(form, 4)
+                If chk.Width < needW Then chk.Width = needW
+                If chk.Height < needH Then chk.Height = needH
+            End If
+
             ' Scale ListView TileSize when DPI > 96
             Dim lv = TryCast(child, ListView)
             If lv IsNot Nothing AndAlso dpi > 96 AndAlso lv.TileSize <> Size.Empty Then
@@ -321,9 +331,10 @@ Module DpiHelper
             ' 3. Size push buttons cleanly and keep right edges inside their parent container
             EnsureButtonFit(form, form, gap)
 
-            ' 4. Give GroupBox rows & bottom margins comfortable breathing room (only once per form)
+            ' 4. Give GroupBox rows & TabControl/bottom buttons comfortable breathing room (only once per form)
             If firstRun Then
                 RelaxStackedGroupBoxes(form)
+                EnsureTabControlClearance(form, gap)
             End If
 
             ' 5. Fit form ClientSize cleanly around content (neither clipped nor bloated with empty bottom space)
@@ -392,6 +403,48 @@ Module DpiHelper
         Finally
             form.ResumeLayout(True)
         End Try
+    End Sub
+
+    ' Ensures TabControls have sufficient height for their tab pages and bottom buttons sit cleanly below them.
+    Private Sub EnsureTabControlClearance(form As Form, gap As Integer)
+        Dim padBottom As Integer = Scale(form, 12)
+        For Each child As Control In form.Controls
+            Dim tc = TryCast(child, TabControl)
+            If tc Is Nothing Then Continue For
+            tc.Anchor = tc.Anchor Or AnchorStyles.Right
+
+            ' Inactive TabPages defer AutoSize layout until first selected; align each page on first activation.
+            Dim alignedPages As New HashSet(Of TabPage)
+            AddHandler tc.SelectedIndexChanged,
+                Sub(sender, e)
+                    Dim page As TabPage = tc.SelectedTab
+                    If page IsNot Nothing AndAlso Not alignedPages.Contains(page) Then
+                        alignedPages.Add(page)
+                        page.PerformLayout()
+                        AlignContainerControls(form, page, gap)
+                    End If
+                End Sub
+
+            Dim maxPageBottom As Integer = 0
+            For Each page As TabPage In tc.TabPages
+                For Each pc As Control In page.Controls
+                    If pc.Bottom > maxPageBottom Then maxPageBottom = pc.Bottom
+                Next
+            Next
+            If maxPageBottom > 0 Then
+                Dim chromeH As Integer = tc.Height - tc.DisplayRectangle.Height
+                Dim neededH As Integer = maxPageBottom + padBottom + Math.Max(chromeH, Scale(form, 26))
+                If neededH > tc.Height Then tc.Height = neededH
+            End If
+
+            ' Keep any action buttons positioned cleanly below the TabControl
+            For Each sib As Control In form.Controls
+                If TypeOf sib Is Button AndAlso sib.Top >= tc.Top Then
+                    Dim minBtnTop As Integer = tc.Bottom + gap
+                    If sib.Top < minBtnTop Then sib.Top = minBtnTop
+                End If
+            Next
+        Next
     End Sub
 
     ' Ensures right-anchored controls on multi-control rows (e.g. CommandLineOptionCombo + Label10 + TSWAbox) never collide.
@@ -551,46 +604,76 @@ Module DpiHelper
 
         Dim leftInputMaxRight As Integer = 0
         Dim tolY As Integer = Scale(form, 12)
+        Dim leftMarginLimit As Integer = Scale(form, 48)
         Dim hasCheckboxRowInputs As Boolean = False
         Dim checkboxRowMaxRight As Integer = 0
         Dim checkboxRowInputs As New List(Of Control)
 
         For Each pr As Control In prompts
             Dim isRightAnchored As Boolean = (pr.Anchor And AnchorStyles.Right) <> 0 AndAlso (pr.Anchor And AnchorStyles.Left) = 0
+            ' Pick the closest input to the right on the same row so mid-row labels (e.g. "Port:") only pair with their own box
+            Dim closestInp As Control = Nothing
+            Dim bestDist As Integer = Integer.MaxValue
             For Each inp As Control In inputs
                 Dim sameRow As Boolean = Math.Abs((pr.Top + pr.Height \ 2) - (inp.Top + inp.Height \ 2)) <= tolY
                 If Not sameRow Then Continue For
-
-                If isRightAnchored Then
-                    If pr.Left < inp.Left AndAlso pr.Right + gap > inp.Left Then
-                        Dim newLeft As Integer = inp.Left - pr.Width - gap
-                        If newLeft >= gap Then pr.Left = newLeft
-                    End If
-                ElseIf TypeOf pr Is CheckBox Then
-                    If pr.Left < inp.Left AndAlso (inp.Left - pr.Left) < Scale(form, 260) Then
-                        hasCheckboxRowInputs = True
-                        If Not checkboxRowInputs.Contains(inp) Then checkboxRowInputs.Add(inp)
-                        Dim req As Integer = Math.Max(inp.Left, pr.Right + gap)
-                        If req > checkboxRowMaxRight Then checkboxRowMaxRight = req
-                    End If
-                Else
-                    If pr.Left < inp.Left AndAlso (inp.Left - pr.Left) < Scale(form, 220) Then
-                        If pr.Right + gap > inp.Left Then
-                            If pr.Right + gap > leftInputMaxRight Then leftInputMaxRight = pr.Right + gap
-                        End If
+                If pr.Left < inp.Left Then
+                    Dim dist As Integer = inp.Left - pr.Left
+                    If dist < bestDist Then
+                        bestDist = dist
+                        closestInp = inp
                     End If
                 End If
             Next
+            If closestInp Is Nothing Then Continue For
+
+            If isRightAnchored Then
+                If pr.Right + gap > closestInp.Left Then
+                    Dim newLeft As Integer = closestInp.Left - pr.Width - gap
+                    If newLeft >= gap Then pr.Left = newLeft
+                End If
+            ElseIf TypeOf pr Is CheckBox Then
+                If pr.Left <= leftMarginLimit AndAlso bestDist < Scale(form, 260) Then
+                    hasCheckboxRowInputs = True
+                    If Not checkboxRowInputs.Contains(closestInp) Then checkboxRowInputs.Add(closestInp)
+                    Dim req As Integer = Math.Max(closestInp.Left, pr.Right + gap)
+                    If req > checkboxRowMaxRight Then checkboxRowMaxRight = req
+                End If
+            ElseIf pr.Left <= leftMarginLimit Then
+                ' True left-column label -> track uniform left edge for left-column inputs only
+                If bestDist < Scale(form, 220) AndAlso pr.Right + gap > closestInp.Left Then
+                    If pr.Right + gap > leftInputMaxRight Then leftInputMaxRight = pr.Right + gap
+                End If
+            Else
+                ' Mid-row label (e.g. "Port:") -> only nudge its paired input if overlapping
+                If pr.Right + gap > closestInp.Left Then
+                    Dim newLeft As Integer = closestInp.Left - pr.Width - gap
+                    If newLeft > Scale(form, 120) Then pr.Left = newLeft
+                End If
+            End If
         Next
 
         If leftInputMaxRight > 0 Then
+            Dim containerPadRight As Integer = Scale(form, 12)
             For Each inp As Control In inputs
                 Dim isRightOnly As Boolean = (inp.Anchor And AnchorStyles.Right) <> 0 AndAlso (inp.Anchor And AnchorStyles.Left) = 0
                 If isRightOnly Then Continue For
-                If inp.Left < leftInputMaxRight AndAlso inp.Left > Scale(form, 20) Then
+                ' Only shift left-column inputs (not mid-row inputs like ServerPort far to the right)
+                If inp.Left < leftInputMaxRight AndAlso inp.Left > Scale(form, 20) AndAlso inp.Left < Scale(form, 240) Then
+                    Dim oldRight As Integer = inp.Right
                     Dim delta As Integer = leftInputMaxRight - inp.Left
                     inp.Left = leftInputMaxRight
-                    If (inp.Anchor And AnchorStyles.Right) <> 0 AndAlso inp.Width - delta >= Scale(form, 50) Then
+                    ' Shrink width to preserve right edge (prevents colliding with mid-row controls like "Port:" or container border)
+                    Dim maxRightBound As Integer = container.ClientSize.Width - containerPadRight
+                    For Each sib As Control In container.Controls
+                        If sib Is inp OrElse Not IsLocallyVisible(form, sib) Then Continue For
+                        If Math.Abs((sib.Top + sib.Height \ 2) - (inp.Top + inp.Height \ 2)) <= tolY AndAlso sib.Left > inp.Left Then
+                            If sib.Left - gap < maxRightBound Then maxRightBound = sib.Left - gap
+                        End If
+                    Next
+                    If inp.Right > maxRightBound AndAlso maxRightBound - inp.Left >= Scale(form, 50) Then
+                        inp.Width = maxRightBound - inp.Left
+                    ElseIf (inp.Anchor And AnchorStyles.Right) <> 0 AndAlso inp.Width - delta >= Scale(form, 50) Then
                         inp.Width -= delta
                     End If
                 End If
@@ -610,6 +693,41 @@ Module DpiHelper
                     Next
                 End If
             Next
+        End If
+
+        ' On TabPages / Panels, prevent same-row sibling controls (e.g. MSI Options checkboxes/radios/parens) from overlapping
+        If TypeOf container Is TabPage OrElse TypeOf container Is Panel Then
+            Dim smallGap As Integer = Scale(form, 5)
+            Dim rowCtrls As New List(Of Control)
+            For Each c As Control In container.Controls
+                If IsLocallyVisible(form, c) Then rowCtrls.Add(c)
+            Next
+            rowCtrls.Sort(Function(a, b) a.Left.CompareTo(b.Left))
+            For i As Integer = 1 To rowCtrls.Count - 1
+                Dim curr = rowCtrls(i)
+                Dim isRightOnly As Boolean = (curr.Anchor And AnchorStyles.Right) <> 0 AndAlso (curr.Anchor And AnchorStyles.Left) = 0
+                If isRightOnly Then Continue For
+                For j As Integer = i - 1 To 0 Step -1
+                    Dim prev = rowCtrls(j)
+                    If Math.Abs((prev.Top + prev.Height \ 2) - (curr.Top + curr.Height \ 2)) <= tolY Then
+                        If prev.Right + smallGap > curr.Left Then
+                            Dim shift As Integer = (prev.Right + smallGap) - curr.Left
+                            curr.Left += shift
+                            If TypeOf curr Is TextBox AndAlso curr.Width - shift >= Scale(form, 60) Then
+                                curr.Width -= shift
+                            End If
+                        End If
+                        Exit For
+                    End If
+                Next
+            Next
+            If TypeOf container Is Panel Then
+                Dim maxR As Integer = 0
+                For Each c As Control In rowCtrls
+                    If c.Right > maxR Then maxR = c.Right
+                Next
+                If maxR + smallGap > container.Width Then container.Width = maxR + smallGap
+            End If
         End If
 
         For Each child As Control In container.Controls
@@ -662,10 +780,32 @@ Module DpiHelper
 
         If buttons.Count >= 2 Then
             Dim tolY As Integer = Scale(form, 10)
-            buttons.Sort(Function(a, b) b.Right.CompareTo(a.Right))
-            For i As Integer = 1 To buttons.Count - 1
-                Dim rightBtn = buttons(i - 1)
-                Dim leftBtn = buttons(i)
+            ' Separate left-anchored sibling buttons left-to-right (e.g. Save settings + Reset to default)
+            Dim leftBtns As New List(Of Button)
+            Dim rightBtns As New List(Of Button)
+            For Each b As Button In buttons
+                If (b.Anchor And AnchorStyles.Right) <> 0 AndAlso (b.Anchor And AnchorStyles.Left) = 0 Then
+                    rightBtns.Add(b)
+                Else
+                    leftBtns.Add(b)
+                End If
+            Next
+
+            leftBtns.Sort(Function(a, b) a.Left.CompareTo(b.Left))
+            For i As Integer = 1 To leftBtns.Count - 1
+                Dim prevBtn = leftBtns(i - 1)
+                Dim currBtn = leftBtns(i)
+                If Math.Abs(prevBtn.Top - currBtn.Top) <= tolY Then
+                    If prevBtn.Right + gap > currBtn.Left Then
+                        currBtn.Left = prevBtn.Right + gap
+                    End If
+                End If
+            Next
+
+            rightBtns.Sort(Function(a, b) b.Right.CompareTo(a.Right))
+            For i As Integer = 1 To rightBtns.Count - 1
+                Dim rightBtn = rightBtns(i - 1)
+                Dim leftBtn = rightBtns(i)
                 If Math.Abs(rightBtn.Top - leftBtn.Top) <= tolY Then
                     If leftBtn.Right + gap > rightBtn.Left Then
                         leftBtn.Left = Math.Max(gap, rightBtn.Left - leftBtn.Width - gap)
