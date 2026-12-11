@@ -298,10 +298,10 @@ Module DpiHelper
                 lv.TileSize = ScaleSize(lv, lv.TileSize.Width, lv.TileSize.Height)
             End If
 
-            ' Scale ToolStrip / MenuStrip cleanly and use native Windows system renderer
+            ' Scale ToolStrip / MenuStrip cleanly and apply clean modern menu renderer (no legacy XP bar or Office 2003 check box)
             Dim strip = TryCast(child, ToolStrip)
             If strip IsNot Nothing Then
-                strip.RenderMode = ToolStripRenderMode.System
+                strip.Renderer = New ModernMenuRenderer()
                 If TypeOf strip Is MenuStrip Then
                     If Not strip.AutoSize Then strip.AutoSize = True
                     strip.ImageScalingSize = ScaleSize(strip, 16, 16)
@@ -814,4 +814,112 @@ Module DpiHelper
             Next
         End If
     End Sub
+
+    Private NotInheritable Class ModernMenuColorTable
+        Inherits ProfessionalColorTable
+
+        Public Overrides ReadOnly Property MenuStripGradientBegin As Color
+            Get
+                Return SystemColors.Window
+            End Get
+        End Property
+        Public Overrides ReadOnly Property MenuStripGradientEnd As Color
+            Get
+                Return SystemColors.Window
+            End Get
+        End Property
+        Public Overrides ReadOnly Property ToolStripDropDownBackground As Color
+            Get
+                Return SystemColors.Window
+            End Get
+        End Property
+        Public Overrides ReadOnly Property ImageMarginGradientBegin As Color
+            Get
+                Return SystemColors.Window
+            End Get
+        End Property
+        Public Overrides ReadOnly Property ImageMarginGradientMiddle As Color
+            Get
+                Return SystemColors.Window
+            End Get
+        End Property
+        Public Overrides ReadOnly Property ImageMarginGradientEnd As Color
+            Get
+                Return SystemColors.Window
+            End Get
+        End Property
+        Public Overrides ReadOnly Property MenuBorder As Color
+            Get
+                Return Color.FromArgb(212, 212, 212)
+            End Get
+        End Property
+        Public Overrides ReadOnly Property MenuItemBorder As Color
+            Get
+                Return Color.FromArgb(180, 218, 250)
+            End Get
+        End Property
+        Public Overrides ReadOnly Property MenuItemSelected As Color
+            Get
+                Return Color.FromArgb(229, 243, 255)
+            End Get
+        End Property
+        Public Overrides ReadOnly Property MenuItemSelectedGradientBegin As Color
+            Get
+                Return Color.FromArgb(229, 243, 255)
+            End Get
+        End Property
+        Public Overrides ReadOnly Property MenuItemSelectedGradientEnd As Color
+            Get
+                Return Color.FromArgb(229, 243, 255)
+            End Get
+        End Property
+        Public Overrides ReadOnly Property MenuItemPressedGradientBegin As Color
+            Get
+                Return Color.FromArgb(204, 232, 255)
+            End Get
+        End Property
+        Public Overrides ReadOnly Property MenuItemPressedGradientEnd As Color
+            Get
+                Return Color.FromArgb(204, 232, 255)
+            End Get
+        End Property
+        Public Overrides ReadOnly Property SeparatorDark As Color
+            Get
+                Return Color.FromArgb(225, 225, 225)
+            End Get
+        End Property
+    End Class
+
+    Private NotInheritable Class ModernMenuRenderer
+        Inherits ToolStripProfessionalRenderer
+
+        Public Sub New()
+            MyBase.New(New ModernMenuColorTable())
+            Me.RoundedEdges = False
+        End Sub
+
+        Protected Overrides Sub OnRenderItemCheck(e As ToolStripItemImageRenderEventArgs)
+            Dim r As Rectangle = e.ImageRectangle
+            If r.Width <= 0 OrElse r.Height <= 0 Then Return
+            Dim prevMode As SmoothingMode = e.Graphics.SmoothingMode
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
+            Try
+                Dim cx As Single = r.Left + r.Width / 2.0F
+                Dim cy As Single = r.Top + r.Height / 2.0F
+                Dim s As Single = Math.Min(r.Width, r.Height) * 0.28F
+                Using pen As New Pen(SystemColors.ControlText, Math.Max(1.5F, s * 0.35F))
+                    pen.StartCap = LineCap.Round
+                    pen.EndCap = LineCap.Round
+                    pen.LineJoin = LineJoin.Round
+                    e.Graphics.DrawLines(pen, New PointF() {
+                        New PointF(cx - s * 1.1F, cy + s * 0.05F),
+                        New PointF(cx - s * 0.25F, cy + s * 0.9F),
+                        New PointF(cx + s * 1.25F, cy - s * 0.85F)
+                    })
+                End Using
+            Finally
+                e.Graphics.SmoothingMode = prevMode
+            End Try
+        End Sub
+    End Class
 End Module
